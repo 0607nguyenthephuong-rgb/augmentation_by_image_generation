@@ -1,0 +1,136 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "01 · Run main.py",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "args": [],
+            "env": {
+                "PYTHONUTF8": "1"
+            }
+        },
+        {
+            "name": "02 · Quick smoke test",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "args": [
+                "--smoke"
+            ],
+            "env": {
+                "PYTHONUTF8": "1"
+            }
+        },
+        {
+            "name": "03 · Preview the augmentation plan",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "args": [
+                "--phase",
+                "plan"
+            ],
+            "env": {
+                "PYTHONUTF8": "1"
+            }
+        },
+        {
+            "name": "04 · Run E0, B1 and B2 only",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "args": [
+                "--methods",
+                "E0",
+                "B1",
+                "B2"
+            ],
+            "env": {
+                "PYTHONUTF8": "1"
+            }
+        },
+        {
+            "name": "05 · ReACGAN v5, cDCGAN and cDDPM",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "args": [
+                "--methods",
+                "E0",
+                "ACGAN",
+                "CDCGAN",
+                "CDDPM",
+                "--protocol",
+                "group05"
+            ],
+            "env": {
+                "PYTHONUTF8": "1"
+            }
+        },
+        {
+            "name": "06 · Smoke-test all 9 methods and package assets",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "args": [
+                "--smoke",
+                "--with-assets"
+            ],
+            "env": {
+                "PYTHONUTF8": "1"
+            }
+        },
+        {
+            "name": "07 · Calculate FID from existing results",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "args": [
+                "--phase",
+                "fid"
+            ],
+            "env": {
+                "PYTHONUTF8": "1"
+            }
+        },
+        {
+            "name": "08 · Build the application bundle",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "args": [
+                "--phase",
+                "assets"
+            ],
+            "env": {
+                "PYTHONUTF8": "1"
+            }
+        }
+    ]
+}

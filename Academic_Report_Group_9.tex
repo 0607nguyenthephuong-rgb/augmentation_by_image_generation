@@ -1,0 +1,203 @@
+% Compile twice with pdfLaTeX, XeLaTeX, or LuaLaTeX to resolve references.
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T5,T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+  \newcommand{\vietname}[1]{{\fontencoding{T5}\selectfont #1}}
+\else
+  \usepackage{fontspec}
+  \newcommand{\vietname}[1]{#1}
+\fi
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,longtable,graphicx}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\title{\textbf{Synthetic Medical Image Augmentation for Imbalanced Medical Image Classification: A Comparative Study of GANs, Diffusion Models, and Flow Matching}}
+\author{Group 9\\ \vietname{Nguyễn Thế Phương} \and \vietname{Lê Thế Quyền} \and \vietname{Nguyễn Văn Quyết} \and \vietname{Nguyễn Huy Quang}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Class imbalance can restrict the coverage of minority categories in medical image classification. This report examines non-generative balancing and class-conditional image synthesis using the available Group 9 code, data contracts, presentation, and result table. The project supports eleven single-label MedMNIST datasets at $64\times64$ pixels, with a modified ResNet-18 used for downstream classification. The methods include weighted cross-entropy, random oversampling, conditional GAN variants, diffusion models, and conditional flow matching. In the supplied aggregate test table, random oversampling attains a macro-F1 of 0.879 on PathMNIST, compared with 0.854 for real-only training; E14 flow matching attains 0.579 on DermaMNIST compared with 0.512 for real-only training. Outcomes vary across datasets and conditions: E14 reaches 0.831 on OCTMNIST but 0.327 on RetinaMNIST. The results are descriptive because the table does not provide seed-level measurements, uncertainty, or complete row-level provenance. Classification scores alone do not establish image fidelity, clinical validity, diversity, or privacy. Dataset-specific quality assessments and controlled repeated experiments are needed before attributing the differences to individual model components.
+\end{abstract}
+\tableofcontents
+\newpage
+
+\section{Dataset Description and Data Contracts}
+The study uses a selected subset of MedMNIST v2 \cite{medmnist} distributed in $64\times64$ NPZ files. The project inventory records MedMNIST package version 3.0.2, selected training counts, official validation and test counts, and checksums. Eleven single-label datasets are supported; ChestMNIST has 14 concurrent binary labels and is outside the single-label softmax protocol. RetinaMNIST is an ordinal grading task in the inventory, although the present pipeline treats it as a five-class classification task and additionally supports ordinal metrics.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Dataset inventory. Training counts are the selected real training images; validation and test counts are the official split sizes. Source: \texttt{data/artifacts/dataset\_inventory.csv}.}
+\begin{tabular}{lrrrrr}\toprule
+Dataset & Channels & Classes & Train & Validation & Test\\\midrule
+BloodMNIST & 3 & 8 & 6000 & 1712 & 3421\\
+BreastMNIST & 1 & 2 & 546 & 78 & 156\\
+DermaMNIST & 3 & 7 & 7007 & 1003 & 2005\\
+OCTMNIST & 1 & 4 & 6000 & 10832 & 1000\\
+OrganAMNIST & 1 & 11 & 6000 & 6491 & 17778\\
+OrganCMNIST & 1 & 11 & 6000 & 2392 & 8216\\
+OrganSMNIST & 1 & 11 & 6000 & 2452 & 8827\\
+PathMNIST & 3 & 9 & 6000 & 10004 & 7180\\
+PneumoniaMNIST & 1 & 2 & 4708 & 524 & 624\\
+RetinaMNIST & 3 & 5 & 1080 & 120 & 400\\
+TissueMNIST & 1 & 8 & 6000 & 23640 & 47280\\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Contracts and split integrity}
+The current loader checks the NPZ checksum, image dimensions, channel count, unsigned 8-bit representation, label range, and split lengths. When the shared manifest is present, selected image identifiers and labels are compared with it; otherwise, embedded training-selection metadata are used. Grayscale and RGB channel counts are retained. Normalization statistics are computed from selected real training images. The exported augmented training data track whether each item is real, oversampled, or generated and retain original identifiers for real and oversampled images.
+
+The file \texttt{data/artifacts/data\_checks.json} records 98 exact train--validation matches for OCTMNIST and 8 for PneumoniaMNIST. Exact pixel checks do not establish patient- or lesion-level independence; the same file warns about known DermaMNIST split leakage. The current OCT pipeline reports an additional validation score excluding exact training overlaps, but the supplied aggregate test table does not include that score. Validation data are also used for classifier checkpoint selection and, for E9, autoencoder checkpoint selection; they should therefore not be described as unused during model development.
+
+\section{Problem Formulation: Input, Output, and Class Imbalance}
+For each dataset, let $\mathcal D_{\mathrm{tr}}=\{(x_i,y_i)\}_{i=1}^{N}$, where $x_i\in\{0,\ldots,255\}^{C\times64\times64}$ and $y_i\in\{1,\ldots,K\}$. A classifier $f_\theta$ outputs $K$ class probabilities and predicts the largest. Let $n_k$ denote the number of selected training images of class $k$. Unequal $n_k$ can cause the empirical loss to be dominated by frequent classes. The research question is whether class-conditional additions improve recognition, especially for underrepresented classes, without compromising meaningful image structure.
+
+The project permits a real-only training set, a weighted objective, or a dataset augmented by resampled real or generated images. The objective is evaluated on held-out real images. An increase in the number of examples does not automatically increase independent information, and synthetic labels need not guarantee anatomically or diagnostically valid samples.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=0.35cm,box/.style={draw,rounded corners,align=center,minimum height=1cm,text width=2.8cm},>=Latex]
+\node[box] (data) {Selected real\\training data};
+\node[box,right=of data] (method) {Weighting, ROS,\\or synthesis};
+\node[box,right=of method] (clf) {ResNet-18\\classifier};
+\node[box,right=of clf] (eval) {Real validation\\and test sets};
+\draw[->,thick] (data)--(method); \draw[->,thick] (method)--(clf); \draw[->,thick] (clf)--(eval);
+\end{tikzpicture}
+\caption{Conceptual evaluation pipeline. Image quality and clinical validity require separate assessment.}
+\end{figure}
+
+\section{Baselines, Sampling, and Oversampling Strategies}
+\textbf{B0} (called E0 by the current code) trains on real images with ordinary cross-entropy. \textbf{B1} retains the real training set and assigns the inverse-frequency class weight
+\begin{equation}w_k=\frac{N}{K\max(n_k,1)},\qquad
+\mathcal L_{\mathrm{WCE}}=-\frac{1}{N}\sum_i w_{y_i}\log p_\theta(y_i\mid x_i).\end{equation}
+\textbf{B2} samples real training images with replacement, class by class, to match the planned number of additions. It is a necessary control for distinguishing the effect of class exposure from the effect of synthesizing images. The implementation records the original identifiers of oversampled examples.
+
+Under the current default \texttt{project} protocol, automatic planning leaves the largest class unchanged, assigns random oversampling to non-majority classes with fewer than 100 real examples, and otherwise assigns generation. The default addition ratio is 0.5, rounded down; an 800-image class-pool cap applies unless overridden, with PneumoniaMNIST uncapped. Existing real images are never removed by that cap. For example, the supplied Derma plan assigns 114 generated images to AKIEC (228 real) and no additions to NV (4,693 real). It also assigns 89 oversampled real images across two small classes. These are planned settings, not proof that a historical result row used this plan. A separate \texttt{group05} protocol uses the shared per-class quotas, which may differ substantially; the two protocols should not be mixed without evidence of equivalence.
+
+Generators are trained with class-balanced sampling in the current implementations. This is distinct from oversampling used to construct the downstream classifier's training set. The current image pipeline rejects pixel-identical copies of real training images or other generated images; its optional feature-distance filter has off, audit, and strict modes, with off as the default. Exact duplicate rejection alone cannot exclude near-duplicates or prove privacy.
+
+\section{Generative Models: cGAN, cDCGAN, ACGAN, and DDPM}
+\subsection{Conditional GAN (cGAN)}
+A conditional GAN feeds a noise variable $z$ and requested label $y$ to a generator $G(z,y)$ and conditions adversarial discrimination on class information \cite{cgan}. Its role is to synthesize examples for classes with assigned quotas. The supplied presentation identifies G1 as cGAN. The executable registry does not contain a separate G1 backend, so the historical G1 architecture and exact training configuration cannot be reconstructed from the current modules alone.
+
+\subsection{Conditional DCGAN}
+The current cDCGAN implementation concatenates a 100-dimensional noise vector with a learned 32-dimensional class embedding. An initial transposed convolution and subsequent nearest-neighbor upsampling and convolutions produce a $64\times64$ image. Its convolutional discriminator combines an unconditional source score with an inner product between image features and the label embedding; it does not use a conventional auxiliary classification head. Spectral normalization, dropout, label smoothing, a mode-seeking term, and exponential moving average (EMA) generator weights are implemented. This condition is registered as \texttt{CDCGAN}; no separately identifiable cDCGAN result column is supplied in the aggregate CSV. It must not be equated with G1 solely because both are conditional GANs.
+
+\subsection{Auxiliary classifier GAN}
+In canonical ACGAN, $G(z,y)$ produces an image while a discriminator provides a real/fake source output and an auxiliary class prediction \cite{acgan}. The generator is encouraged both to fool the discriminator and to produce the intended class. The presentation labels the historical G3 condition ACGAN and distinguishes it from G3\_v5. The exact architecture and loss weights behind the historical G3 table row are not fully established by the available current implementation; the architecture is therefore described here at the canonical level. The present CLI also accepts G3 as an alias for its current ACGAN implementation, which maps to G3\_v5 for reporting; this alias must not collapse the two separate historical CSV rows.
+
+\subsection{Denoising diffusion probabilistic models}
+A DDPM progressively corrupts data with Gaussian noise and learns a reverse denoising process \cite{ddpm}. In a common parameterization,
+\begin{equation}x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\epsilon,\qquad
+\mathcal L_{\mathrm{DDPM}}=\mathbb E\|\epsilon-\epsilon_\theta(x_t,t,y)\|_2^2.\end{equation}
+The current G4/CDDPM implementation uses a class- and time-conditioned residual U-Net with attention, predicts noise, and uses EMA weights for ancestral sampling. Its default configuration specifies 30,000 training steps and a 1,000-step squared-cosine schedule. The user identifies G2 as DDPM; the G2 rows in the supplied table are separately labeled with dataset identifiers ending in \texttt{\_G3\_seed42}. Their exact DDPM configuration and relationship to G4 cannot be established from those rows. Accordingly, G2 and G4 are treated as distinct reported conditions, rather than interchangeable implementations.
+
+\section{Limitations of Synthetic Data Augmentation}
+Possible failure modes include loss of fine structures, spurious textures or borders, insufficient within-class diversity, incorrect class cues, and memorization of training data. These risks are especially relevant to small lesions, tissue microtexture, retinal layers, vessels, and cellular morphology. The $64\times64$ input representation itself can remove fine details before generation.
+
+The presentation includes E12 image grids for several datasets, but such previews are illustrative rather than a quantitative validation. The code can calculate Inception-based FID and nearest-neighbor pixel statistics, yet the supplied aggregate result file does not report image-quality measurements. FID, even when computed, is sensitive to sample size and feature representation and does not establish clinical validity. Exact-match checks and pixel-space nearest neighbors cannot by themselves demonstrate privacy. OCT border handling and vessel-aware Retina processing are hypotheses for controlled experiments, not demonstrated explanations of the reported scores.
+
+\section{ACGAN Mode Collapse and Its Impact}
+Mode collapse occurs when different latent inputs produce only a narrow subset of plausible outputs. With fixed class $y$, $G(z_1,y)$ and $G(z_2,y)$ may represent highly similar prototypes despite different $z$ values. An auxiliary class objective encourages label recognition but does not directly guarantee broad within-class coverage. In principle, repeated easy examples could omit rare morphologies and affect downstream sensitivity or precision. Adversarial instability and limited minority data are plausible contributing factors, not a demonstrated causal analysis of this project's scores.
+
+The available aggregate table does not contain per-class coverage, duplicate audits for the historical runs, or distributional precision and recall. Thus mode collapse is a methodological risk, not an observed finding established for G3 or G3\_v5. The current cDCGAN implementation includes a training heuristic based on discriminator scores, but such a heuristic is not a conclusive diversity measurement.
+
+\section{Motivation for Flow Matching and Condition Matching}
+Flow matching learns a velocity field that transports a simple distribution to the data distribution \cite{flow}. In the implemented linear path, with noise $x_0$, a real training example $x_1$, and $t\in[0,1]$,
+\begin{equation}
+x_t=(1-t)x_0+t x_1,\qquad
+\mathcal L_{\mathrm{FM}}=\mathbb E\left[\|v_\theta(x_t,t,y)-(x_1-x_0)\|_2^2\right].
+\end{equation}
+Sampling integrates $\mathrm d x/\mathrm d t=v_\theta(x,t,y)$ from noise to an image. The current configuration specifies 24 Heun integration steps. E12 uses a class-conditioned pixel-space U-Net; E9 uses an autoencoder and flow in a $16\times16\times16$ latent representation. E14 adds an image critic and auxiliary class loss to the flow objective after a warm-up. Under the default configuration the adversarial and classification coefficients are each 0.05, with a 2,000-step warm-up and a 1,000-step ramp. Thus E14 is not wholly non-adversarial.
+
+Here \emph{condition matching} refers to conditioning generation on the intended class and, for E14, encouraging agreement with that label through the critic's classification objective. The reviewed project files do not establish a separate method or experiment named ``Condition Matching''; no independent algorithm or result is asserted under that name. Direct velocity regression avoids the GAN discriminator game in E12, but does not guarantee complete mode coverage, medical fidelity, or better downstream performance.
+
+\section{ACGAN V5: Improvements over the Original ACGAN}
+The project calls its present G3\_v5 model ReACGAN v5. Unlike canonical ACGAN's auxiliary softmax classifier, its discriminator produces a source logit, normalized image embeddings, and learned class proxies for data-to-data cross-entropy (D2D-CE) supervision. The generator uses class embeddings, conditional batch normalization, and four residual upsampling blocks. The discriminator uses residual downsampling and spectral normalization; the model code also applies orthogonal initialization. Training includes hinge adversarial losses, D2D-CE supervision, channel-aware differentiable augmentation, and a mode-seeking term. These are implemented design choices intended to support stability and class consistency, not individually validated improvements.
+
+EMA weights are maintained and used for preview grids and saved in the final checkpoint. The current inversion-and-SLERP sampling path uses the raw generator, not the EMA generator. It trains a filter classifier on real training data, inverts real minority examples using pixel and multiscale feature losses, chooses nearby examples in feature space, interpolates latent vectors with spherical interpolation, and selects candidates using predicted class margins and feature diversity. A fallback can select candidates with nonpositive margins when needed to meet the quota. These steps complicate attribution: a difference between G3 and G3\_v5 reflects a pipeline comparison, not an isolated test of any one modification. The score table also lacks the provenance needed to confirm that every historical row corresponds exactly to the current implementation.
+
+\section{Experimental Setup, Evaluation Metrics, and Results}
+\subsection{Evidence and reproducibility}
+The numerical source is \texttt{result/eval\_all\_11\_final\_with\_G4\_v5.csv}. Its columns identify test macro-F1, balanced accuracy, overall accuracy, and macro one-versus-rest AUROC as means. It has no columns identifying the number of runs, individual seeds, uncertainty, augmentation quotas, classifier settings, or matching checkpoint paths for those means. The shared project configuration lists model seeds 42, 43, and 44; the separately saved current Derma settings specify seed 42 and \texttt{run\_test=false}. Neither file proves the composition or protocol of the CSV means. The current defaults specify 4,000 classifier steps for \texttt{project}, 3,000 for \texttt{group05}, validation-based selection, and test evaluation only when enabled. They are documentation of available configurations, not verified settings for every historical score.
+
+For class $k$, let $P_k$ and $R_k$ be precision and recall. The principal reported metrics are
+\begin{equation}
+F1_k=\frac{2P_kR_k}{P_k+R_k},\qquad
+\mathrm{Macro\!\! -\!F1}=\frac{1}{K}\sum_{k=1}^{K}F1_k,\qquad
+\mathrm{Balanced\ accuracy}=\frac{1}{K}\sum_{k=1}^{K}R_k.
+\end{equation}
+Macro-F1 weights classes equally and reflects both precision and recall; balanced accuracy averages class recalls. The code also computes accuracy, macro one-versus-rest AUROC, average precision, and per-class scores; Retina evaluation supports quadratic weighted kappa and grade mean absolute error. These extra outputs are not available per class in the supplied aggregate score file.
+
+\subsection{Across-dataset comparison}
+\begin{table}[htbp]\centering\scriptsize
+\caption{Test macro-F1 means as provided in the aggregate CSV, rounded to three decimals. G1 and G3 labels follow the supplied presentation; G4 is conditional DDPM. G2 is shown separately in Table~\ref{tab:g2}. Values are descriptive, without supplied uncertainty.}\label{tab:results}
+\begin{tabular}{lrrrrrrrrr}\toprule
+Dataset & B0 & B1 & B2 & G1 & G3 & G3\_v5 & G4 & E12 & E14\\\midrule
+Blood & .979 & .977 & .978 & .979 & .979 & .977 & .981 & .984 & .983\\
+Breast & .816 & .810 & .805 & .802 & .805 & .800 & .843 & .822 & .772\\
+Derma & .512 & .433 & .539 & .550 & .552 & .547 & .511 & .517 & .579\\
+OCT & .685 & .776 & .782 & .768 & .646 & .719 & .599 & .807 & .831\\
+OrganA & .943 & .937 & .935 & .922 & .937 & .938 & .941 & .934 & .937\\
+OrganC & .908 & .907 & .906 & .916 & .913 & .900 & .908 & .908 & .894\\
+OrganS & .763 & .745 & .737 & .755 & .747 & .745 & .752 & .753 & .752\\
+Path & .854 & .840 & .879 & .826 & .861 & .858 & .872 & .877 & .873\\
+Pneumonia & .885 & .874 & .871 & .842 & .866 & .880 & .878 & .877 & .868\\
+Retina & .356 & .367 & .333 & .305 & .341 & .347 & .331 & .344 & .327\\
+Tissue & .497 & .505 & .518 & .471 & .476 & .486 & .503 & .525 & .516\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{G2 DDPM rows separately recorded under dataset identifiers ending in \texttt{\_G3\_seed42}; scores are not presented as directly comparable multi-seed means. Source: the same aggregate CSV.}\label{tab:g2}
+\begin{tabular}{lrr|lrr}\toprule
+Dataset & Macro-F1 & Bal. acc. & Dataset & Macro-F1 & Bal. acc.\\\midrule
+Blood & .977 & .978 & Breast & .788 & .799\\
+Derma & .531 & .548 & OCT & .574 & .642\\
+OrganA & .938 & .937 & OrganC & .907 & .907\\
+OrganS & .752 & .751 & Path & .802 & .803\\
+Pneumonia & .877 & .858 & Retina & .335 & .346\\
+Tissue & .480 & .475 & & & \\\bottomrule
+\end{tabular}\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Selected test mean comparisons on two metrics. Values are rounded to three decimals; differences in the text are computed from unrounded CSV values.}\label{tab:detail}
+\begin{tabular}{llrr}\toprule
+Dataset & Condition & Macro-F1 & Balanced accuracy\\\midrule
+Path & B0 & .854 & .863\\
+Path & B2 & .879 & .884\\
+Path & E12 & .877 & .879\\
+Derma & B0 & .512 & .505\\
+Derma & B1 & .433 & .545\\
+Derma & B2 & .539 & .561\\
+Derma & E14 & .579 & .579\\
+OCT & B0 & .685 & .723\\
+OCT & E14 & .831 & .831\\
+Retina & B0 & .356 & .364\\
+Retina & E14 & .327 & .351\\\bottomrule
+\end{tabular}\end{table}
+
+On PathMNIST, B2 exceeds B0 by approximately 2.48 percentage points in macro-F1 and leads the displayed conditions on both selected metrics; E12 is approximately 0.24 percentage points below B2 in macro-F1. On DermaMNIST, E14 exceeds B0 by approximately 6.68 points and B2 by approximately 4.06 points in macro-F1. B1 has higher balanced accuracy than B0 but lower macro-F1, illustrating the different roles of recall and precision. On OCTMNIST, E14 is approximately 14.59 points above B0 in macro-F1; the documented train--validation overlap complicates interpretation of validation-based selection, although the reported column is labeled as a test mean. On RetinaMNIST, E14 is approximately 2.83 points below B0. BreastMNIST favors G4 among the displayed conditions, whereas real-only B0 has the largest displayed macro-F1 for OrganA, OrganS, and Pneumonia. These observations concern the provided values, not statistical significance or clinical performance.
+
+The distinction between original G3 and G3\_v5 is also dataset dependent: G3\_v5 scores lower on Derma and Path but higher on OCT. Such comparisons do not isolate architecture, sampling, or training changes. No cDCGAN result is identifiable in this CSV, and no claim is made about its relative performance.
+
+\section{Discussion and Conclusion}
+The evidence supports a dataset-dependent account of augmentation utility. Quota-matched real oversampling is a strong PathMNIST reference, while E14 has the highest displayed Derma and OCT macro-F1. Several generative conditions underperform real-only training on other datasets. The modest project-protocol quotas may leave a large class-support gap, but the historical rows are not linked to those quotas, so this mechanism cannot be asserted as the cause of the results. Similarly, image artifacts, class mismatch, and collapse remain hypotheses unless evaluated directly.
+
+The most consequential missing information is the seed-level result set and its aggregation rules; exact mapping from each result row to model version, training protocol, quota, checkpoint, and data manifest; per-class predictions and uncertainty; cDCGAN comparison scores; formal fidelity, coverage, and memorization assessments for the reported runs; and patient- or lesion-level split independence. The G2 label is supplied as DDPM, but its seed-labeled rows and G4's aggregate rows cannot establish a controlled diffusion-model comparison. The available E12 previews cannot resolve these gaps.
+
+Future work should preserve a final untouched test set, audit patient-level splits where identifiers are available, repeat matched seeds, and report paired differences with uncertainty and per-class precision and recall. Image evaluation should include class-specific expert review, fidelity and coverage measures, and nearest-neighbor or memorization audits; border removal and vessel-aware strategies require controlled ablations. Results should be interpreted as evidence of downstream classification utility under the recorded conditions, not as proof of realistic, diverse, private, or clinically validated synthetic data.
+
+\begin{thebibliography}{9}
+\bibitem{medmnist} J. Yang et al., ``MedMNIST v2: A large-scale lightweight benchmark for 2D and 3D biomedical image classification,'' \emph{Scientific Data}, 2023.
+\bibitem{cgan} M. Mirza and S. Osindero, ``Conditional generative adversarial nets,'' arXiv:1411.1784, 2014.
+\bibitem{acgan} A. Odena, C. Olah, and J. Shlens, ``Conditional image synthesis with auxiliary classifier GANs,'' \emph{ICML}, 2017.
+\bibitem{ddpm} J. Ho, A. Jain, and P. Abbeel, ``Denoising diffusion probabilistic models,'' \emph{NeurIPS}, 2020.
+\bibitem{flow} Y. Lipman et al., ``Flow matching for generative modeling,'' \emph{ICLR}, 2023.
+\bibitem{project} Group 9 project files: \texttt{data/artifacts/}, \texttt{medaug/}, \texttt{notebooks/}, the presentation source, and \texttt{result/eval\_all\_11\_final\_with\_G4\_v5.csv}.
+\end{thebibliography}
+\end{document}
