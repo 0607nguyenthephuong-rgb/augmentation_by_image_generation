@@ -1,0 +1,766 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, backgrounds}
+\usepackage{pgfpages}
+
+\definecolor{navy}{HTML}{14263D}
+\definecolor{blue}{HTML}{2374AB}
+\definecolor{teal}{HTML}{188977}
+\definecolor{gold}{HTML}{D69E2E}
+\definecolor{coral}{HTML}{D85C51}
+\definecolor{mist}{HTML}{F1F5F8}
+\definecolor{ink}{HTML}{253448}
+\definecolor{muted}{HTML}{657487}
+
+\usetheme{default}
+\setbeamersize{text margin left=0.7cm, text margin right=0.7cm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.7cm,rightskip=0.7cm,sep=0.26cm]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle\par
+  \end{beamercolorbox}
+}
+\setbeamertemplate{footline}{%
+  \ifnum\value{framenumber}>1
+    \hfill{\tiny\color{muted}\insertframenumber\,/\,\inserttotalframenumber}\hspace{0.7cm}\vspace{0.18cm}
+  \fi
+}
+
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{frametitle}{fg=navy,bg=white}
+\setbeamercolor{author in head/foot}{fg=navy,bg=white}
+\setbeamercolor{date in head/foot}{fg=muted,bg=white}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{block title}{fg=white,bg=navy}
+\setbeamercolor{block body}{fg=ink,bg=mist}
+\setbeamercolor{block title alerted}{fg=white,bg=coral}
+\setbeamercolor{block body alerted}{fg=ink,bg=coral!8}
+\setbeamerfont{frametitle}{size=\fontsize{13}{15.5}\selectfont,series=\bfseries}
+\setbeamerfont{subtitle}{size=\large}
+\setbeameroption{hide notes}
+
+\tikzset{
+  nodebox/.style={draw=blue!35, rounded corners=2pt, fill=mist, align=center,
+    inner sep=5pt, font=\small},
+  modelbox/.style={draw=teal!55, rounded corners=2pt, fill=teal!8, align=center,
+    inner sep=5pt, font=\small},
+  outputbox/.style={draw=gold!70!black, rounded corners=2pt, fill=gold!12,
+    align=center, inner sep=5pt, font=\small},
+  flowarrow/.style={-{Latex[length=2mm]}, thick, draw=blue!75},
+  softarrow/.style={-{Latex[length=2mm]}, thick, draw=teal!75}
+}
+
+\newcommand{\smallsource}[1]{\vfill{\tiny\color{muted}#1\par}}
+
+\title{Synthetic Medical Data Augmentation}
+\subtitle{Generative models for class imbalance in medical image classification}
+\author{Group 9}
+
+\begin{document}
+
+% --- SLIDE 1 ---
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[navy] (current page.north west) rectangle (current page.south east);
+    \fill[teal] (current page.south west) rectangle ([yshift=0.18cm]current page.south east);
+    \fill[gold] ([xshift=-1.05cm,yshift=-1.0cm]current page.north east) circle (0.55cm);
+    \fill[coral] ([xshift=-2.0cm,yshift=-1.8cm]current page.north east) circle (0.28cm);
+  \end{tikzpicture}
+  \centering
+  \vfill
+  {\color{white}\usebeamerfont{title}\inserttitle\par}
+  \vspace{0.28cm}
+  {\color{white!85}\usebeamerfont{subtitle}\insertsubtitle\par}
+  \vspace{0.65cm}
+  {\color{gold}\large\bfseries Evaluating all classes across 11 MedMNIST datasets\par}
+  \vspace{0.38cm}
+  {\color{white!80}\normalsize Group 9\par}
+  \vfill
+  \note{Introduce the research title and Group 9.}
+\end{frame}
+
+% --- SLIDE 2 ---
+\begin{frame}{Group 9 -- Team Members}
+  \vfill
+  \centering
+  {\small\color{muted}Synthetic Medical Data Augmentation $\cdot$ Deep Learning Project\par}
+  \vspace{0.45cm}
+  \renewcommand{\arraystretch}{1.45}
+  {\normalsize
+  \begin{tabular}{>{\centering\arraybackslash}p{.10\textwidth}p{.52\textwidth}>{\centering\arraybackslash}p{.24\textwidth}}
+    \toprule
+    \rowcolor{mist}\textbf{\#} & \textbf{Full Name} & \textbf{Student ID}\\
+    \midrule
+    1 & Nguyen The Phuong & \texttt{202416735}\\
+    2 & Nguyen Huy Quang & \texttt{202416740}\\
+    3 & Le The Quyen & \texttt{202416743}\\
+    4 & Nguyen Van Quyet & \texttt{202416744}\\
+    \bottomrule
+  \end{tabular}}
+  \vfill
+  \note{Introduce the Group 9 team members.}
+\end{frame}
+
+% --- SLIDE 3 ---
+\begin{frame}{Dataset: a selected subset of MedMNIST v2}
+  \vfill
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{block}{Local data in \texttt{data/raw\_data/}}
+        \begin{itemize}\small\setlength\itemsep{0.45em}
+          \item 11 local MedMNIST $64\times64$ NPZ files.
+          \item Original RGB and grayscale channels retained.
+          \item Single-label classification protocol (softmax).
+        \end{itemize}
+      \end{block}
+      \vspace{0.25cm}
+      \begin{alertblock}{Scope}
+        \small
+        Only 11 single-label datasets available locally are included (multi-label ChestMNIST excluded).
+      \end{alertblock}
+      \vspace{0.25cm}
+      {\scriptsize\color{muted}
+      Source: MedMNIST v2 ($64\times64$, metadata v3.0.2) -- \href{https://medmnist.com/}{medmnist.com}}
+    \column{0.48\textwidth}
+      \begin{block}{11 single-label datasets used}
+        \centering
+        \renewcommand{\arraystretch}{1.15}
+        {\footnotesize
+        \begin{tabular}{@{}p{0.58\linewidth}r@{}}
+          \toprule
+          \textbf{Dataset} & \textbf{Classes}\\
+          \midrule
+          Blood & 8\\
+          Breast & 2\\
+          Derma & 7\\
+          OCT & 4\\
+          OrganA / C / S & 11 each\\
+          Path & 9\\
+          Pneumonia & 2\\
+          Retina & 5\\
+          Tissue & 8\\
+          \bottomrule
+        \end{tabular}}
+      \end{block}
+  \end{columns}
+  \vfill
+  \note{State that this project uses a selected MedMNIST subset, not every MedMNIST dataset. The local folder contains 12 NPZ files: 11 single-label datasets used for the softmax study and ChestMNIST, which is a 14-label multi-label dataset and is excluded from the reported one-label protocol.}
+\end{frame}
+
+% --- SLIDE 4 ---
+\begin{frame}{Research problem and evidence scope}
+  \vfill
+  \begin{block}{Research question}
+    \large Can synthesis improve minority recognition without harming medical structure?
+  \end{block}
+  \vspace{0.25cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{block}{Motivation}
+        \begin{itemize}\small\setlength\itemsep{0.4em}
+          \item Severe class imbalance limits minority learning.
+          \item Synthetic samples must add useful class information rather than noise.
+        \end{itemize}
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{block}{Evidence in this presentation}
+        \begin{itemize}\small\setlength\itemsep{0.35em}
+          \item All 11 MedMNIST+ datasets (10 conditions).
+          \item Macro-F1, Bal. acc., AUROC \& canonical FID.
+          \item Real vs. G3\_v5 / E12 visual previews.
+        \end{itemize}
+      \end{block}
+  \end{columns}
+  \vspace{0.2cm}
+  \begin{alertblock}{Evidence distinction}
+    \small
+    Downstream metrics show utility; FID (2048-d) and NN distance audit sample quality separately.
+  \end{alertblock}
+  \vfill
+  \note{Frame the core problem: can class-conditional synthesis help minority classes while preserving meaningful morphology? Preview the expanded evidence scope covering all 11 datasets across B0--E14 (including G2 cDCGAN), canonical Inception-v3 FID for G2/G3/V5/G4, and qualitative comparisons.}
+\end{frame}
+
+% --- SLIDE 5 ---
+\begin{frame}{Study design: compare utility, not just sample appearance}
+  \vfill
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{block}{Reference configurations}
+        \small
+        \textbf{B0} Real training data only (baseline)\\[0.2em]
+        \textbf{B1} Real data + class-weighted cross-entropy\\[0.2em]
+        \textbf{B2} Real data + quota-matched random oversampling
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{block}{Generative comparison}
+        \small
+        G1 cGAN \quad|\quad G2 cDCGAN \quad|\quad G3 ACGAN\\[0.2em]
+        G3\_v5 ReACGAN v5 \quad|\quad G4 cDDPM\\[0.2em]
+        E12 pixel Flow Matching \quad|\quad E14 conditional Flow Matching
+      \end{block}
+  \end{columns}
+  \vspace{0.45cm}
+  \centering
+  \resizebox{0.94\textwidth}{!}{%
+  \begin{tikzpicture}[node distance=0.45cm]
+    \node[nodebox,text width=2.65cm,minimum height=0.95cm] (split) {Imbalanced\\train split};
+    \node[modelbox,right=of split,text width=2.85cm,minimum height=0.95cm] (augment) {B0 / B1 / B2\\or generator};
+    \node[nodebox,right=of augment,text width=2.1cm,minimum height=0.95cm] (classifier) {Fixed\\classifier};
+    \node[outputbox,right=of classifier,text width=2.85cm,minimum height=0.95cm] (metrics) {Macro-F1 /\\balanced accuracy};
+    \draw[blue!35,line width=1.1pt] (split.east) -- (augment.west);
+    \draw[blue!35,line width=1.1pt] (augment.east) -- (classifier.west);
+    \draw[blue!35,line width=1.1pt] (classifier.east) -- (metrics.west);
+    \fill[teal] ($(split.east)!0.5!(augment.west)$) circle (1.6pt);
+    \fill[teal] ($(augment.east)!0.5!(classifier.west)$) circle (1.6pt);
+    \fill[teal] ($(classifier.east)!0.5!(metrics.west)$) circle (1.6pt);
+  \end{tikzpicture}}\par
+  \smallsource{CSV reports G3 and G3\_v5 separately; G3 is labeled ACGAN here. Scores are downstream classification metrics, not image-quality scores.}
+  \note{Define the three non-generative controls first. The comparison asks whether training-time balancing or a particular synthetic-data pipeline helps a downstream classifier. The refreshed CSV contains distinct G3 and G3_v5 rows; the table uses the requested G3: ACGAN label and keeps ReACGAN v5 separate. Make clear that every score shown next is downstream utility, not a visual quality score.}
+\end{frame}
+
+% --- SLIDE 6 ---
+\begin{frame}{PathMNIST: simple oversampling is a strong reference}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.55\textwidth}
+      {\small\textbf{Downstream test performance} \hfill \scriptsize\color{muted}higher is better}\\[0.18cm]
+      \renewcommand{\arraystretch}{1.12}
+      {\scriptsize
+      \begin{tabular}{@{}p{0.62\linewidth}rr@{}}
+        \toprule
+        \textbf{Training condition} & \textbf{Macro-F1} & \textbf{Bal. acc.}\\
+        \midrule
+        B0: real only & 0.854 & 0.863\\
+        B1: weighted CE & 0.840 & 0.846\\
+        \rowcolor{gold!16}\textbf{B2: random oversampling} & \textbf{0.879} & \textbf{0.884}\\
+        G1: cGAN & 0.826 & 0.827\\
+        G2: cDCGAN & 0.802 & 0.803\\
+        G3: ACGAN & 0.861 & 0.868\\
+        G3\_v5: ReACGAN v5 & 0.858 & 0.866\\
+        G4: conditional DDPM & 0.872 & 0.877\\
+        E12: pixel Flow Matching & 0.851 & 0.857\\
+        E14: conditional Flow Matching & 0.863 & 0.869\\
+        \bottomrule
+      \end{tabular}}
+    \column{0.41\textwidth}
+      \begin{block}{Readout}
+        \begin{itemize}\small\setlength\itemsep{0.35em}
+          \item B2 leads both metrics.
+          \item E14 is $-1.63$ pp below B2.
+          \item G4 ranks 2nd (0.872 F1).
+        \end{itemize}
+      \end{block}
+      \vspace{0.25cm}
+      \centering
+      \resizebox{\linewidth}{!}{%
+      \begin{tikzpicture}[x=1cm,y=0.42cm]
+        \draw[->,muted] (0,0) -- (4.5,0) node[right,font=\scriptsize]{Macro-F1};
+        \foreach \y/\name/\v/\c in {1/G2/0.802/muted,2/B0/0.854/blue,3/G3/0.861/coral,4/E14/0.863/teal,5/G4/0.872/navy,6/B2/0.879/gold}
+          {
+            \node[left,font=\scriptsize] at (0,\y) {\name};
+            \fill[\c!75] (0.1,\y-0.22) rectangle ({0.1+36*(\v-0.78)},\y+0.22);
+            \node[right,font=\scriptsize] at ({0.14+36*(\v-0.78)},\y) {\v};
+          }
+      \end{tikzpicture}}\par
+  \end{columns}
+  \smallsource{Test means rounded to 3 decimals (all 10 conditions). B2 vs B0: $+2.48$ pp Macro-F1.}
+  \note{B2 remains strongest: 0.879 macro-F1 and 0.884 balanced accuracy. G4 reaches 0.872 macro-F1, E14 reaches 0.863, and G2 (cDCGAN) reaches 0.802. Under mild 1.63:1 imbalance, real-data resampling is sufficient.}
+\end{frame}
+
+% --- SLIDE 7 ---
+\begin{frame}{DermaMNIST: conditional Flow Matching leads this comparison}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.55\textwidth}
+      {\small\textbf{Downstream test performance} \hfill \scriptsize\color{muted}higher is better}\\[0.18cm]
+      \renewcommand{\arraystretch}{1.15}
+      {\scriptsize
+      \begin{tabular}{@{}p{0.62\linewidth}rr@{}}
+        \toprule
+        \textbf{Training condition} & \textbf{Macro-F1} & \textbf{Bal. acc.}\\
+        \midrule
+        B0: real only & 0.512 & 0.505\\
+        B1: weighted CE & 0.433 & 0.545\\
+        B2: random oversampling & 0.539 & 0.561\\
+        G1: cGAN & 0.550 & 0.559\\
+        G2: cDCGAN & 0.531 & 0.548\\
+        G3: ACGAN & 0.552 & 0.554\\
+        G3\_v5: ReACGAN v5 & 0.547 & 0.543\\
+        G4: conditional DDPM & 0.512 & 0.517\\
+        \rowcolor{teal!12}\textbf{E14: conditional Flow Matching} & \textbf{0.553} & \textbf{0.552}\\
+        \bottomrule
+      \end{tabular}}
+    \column{0.41\textwidth}
+      \begin{block}{Readout}
+        \begin{itemize}\small\setlength\itemsep{0.35em}
+          \item E14 leads the Macro-F1 table.
+          \item $+4.10$ pp vs B0 ($+1.48$ pp vs B2).
+          \item B1 shows one metric can hide minority weakness.
+        \end{itemize}
+      \end{block}
+      \vspace{0.25cm}
+      \centering
+      \resizebox{\linewidth}{!}{%
+      \begin{tikzpicture}[x=1cm,y=0.42cm]
+        \draw[->,muted] (0,0) -- (4.5,0) node[right,font=\scriptsize]{Macro-F1};
+        \foreach \y/\name/\v/\c in {1/B0/0.512/blue,2/G2/0.531/muted,3/B2/0.539/gold,4/G3\_v5/0.547/teal,5/G3/0.552/coral,6/E14/0.553/navy}
+          {
+            \node[left,font=\scriptsize] at (0,\y) {\name};
+            \fill[\c!75] (0.1,\y-0.22) rectangle ({0.1+19*(\v-0.40)},\y+0.22);
+            \node[right,font=\scriptsize] at ({0.14+19*(\v-0.40)},\y) {\v};
+          }
+      \end{tikzpicture}}\par
+  \end{columns}
+  \smallsource{Test means rounded to 3 decimals (all 10 conditions). E14 vs B0: $+4.10$ pp Macro-F1.}
+  \note{DermaMNIST now includes G2 cDCGAN (0.531). E14 leads Macro-F1 at 0.553, narrowly above G3 at 0.552. B2 leads balanced accuracy at 0.561.}
+\end{frame}
+
+% --- SLIDE 8 ---
+\begin{frame}{11-dataset summary \& FID paradox: visual fidelity $\neq$ utility}
+  \vfill
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+      \centering
+      {\small\textbf{Unweighted 11-Dataset Mean Utility}}\\[0.18cm]
+      \renewcommand{\arraystretch}{1.18}
+      {\scriptsize
+      \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        \textbf{Condition} & \textbf{Macro-F1} & \textbf{Bal. acc.} & \textbf{AUROC}\\
+        \midrule
+        B0 (real only) & 0.745 & 0.749 & 0.936\\
+        B2 (oversampling) & 0.753 & \textbf{0.760} & 0.937\\
+        G2 (cDCGAN) & 0.724 & 0.731 & 0.936\\
+        G3 (ACGAN) & 0.738 & 0.741 & 0.940\\
+        G3\_v5 (ReACGAN) & 0.745 & 0.746 & 0.943\\
+        G4 (cDDPM) & 0.738 & 0.747 & 0.935\\
+        \rowcolor{teal!12}\textbf{E12 (Flow Matching)} & \textbf{0.760} & 0.759 & 0.944\\
+        \textbf{E14 (Flow + Adv)} & 0.755 & 0.753 & \textbf{0.961}\\
+        \bottomrule
+      \end{tabular}}
+    \column{0.44\textwidth}
+      \centering
+      {\small\textbf{Canonical Inception-v3 FID $\downarrow$ (11/11)}}\\[0.18cm]
+      \renewcommand{\arraystretch}{1.18}
+      {\scriptsize
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+        \textbf{Generator} & \textbf{Pool FID $\downarrow$} & \textbf{Class FID $\downarrow$}\\
+        \midrule
+        G2 (cDCGAN) & 133.23 & 160.53\\
+        G3 (ACGAN) & 125.35 & 155.49\\
+        G3\_v5 (ReACGAN) & 142.87 & 176.96\\
+        \rowcolor{gold!16}\textbf{G4 (cDDPM)} & \textbf{48.92} & \textbf{72.10}\\
+        \bottomrule
+      \end{tabular}}
+      \vspace{0.25cm}
+      \begin{alertblock}{Key finding (FID paradox)}
+        \scriptsize
+        \textbf{G4 cDDPM} dominates visual realism (48.9 FID), yet \textbf{E12 / E14} achieve higher 11-dataset Macro-F1 (0.760) and peak OCT gain ($+7.33$ pp over B2).
+      \end{alertblock}
+  \end{columns}
+  \smallsource{Cross-dataset means from \texttt{Group9\_Report.tex} and canonical \texttt{torchmetrics} Inception-v3 FID (real-vs-real $= 0.0000$).}
+  \note{Summarize all 11 datasets and the completed 11/11 FID evaluation for G2, G3, G3_v5, and G4. Highlight the FID paradox: diffusion yields much lower FID (48.92), yet discriminative class boundaries from Flow Matching (E12/E14) and ReACGAN v5 yield higher F1 on hard tasks like OCTMNIST and DermaMNIST.}
+\end{frame}
+
+% --- SLIDE 9 ---
+\begin{frame}{Why might F1-score gains be modest?}
+  \vfill
+  \begin{columns}[T,onlytextwidth]
+    \column{0.47\textwidth}
+      \begin{block}{A conservative augmentation budget}
+        \centering
+        \[
+          N_{\mathrm{synthetic},k}\leq N_{\mathrm{real},k}
+        \]
+        \small Cap synthetic examples at the real count per class to avoid overwhelming real morphology.
+      \end{block}
+    \column{0.49\textwidth}
+      \begin{block}{What the Derma plan illustrates}
+        \small
+        AKIEC (C0): 228 real + 456 syn (group05).\\
+        DF (C3): 80 real + 160 syn; NV: no additions.
+        \vspace{0.12cm}
+        \begin{itemize}\scriptsize\setlength\itemsep{0.2em}
+          \item Few real samples limit absolute additions.
+          \item Sparse data limits minority precision and recall.
+          \item F1 depends on fidelity and diversity.
+        \end{itemize}
+      \end{block}
+  \end{columns}
+  \vspace{0.3cm}
+  \centering
+  {\scriptsize\textcolor{navy}{\bfseries Why the effect can remain limited}\par}
+  \vspace{0.12cm}
+  \resizebox{0.88\textwidth}{!}{%
+  \begin{tikzpicture}[node distance=0.55cm]
+    \node[nodebox,text width=3.2cm,minimum height=0.8cm] (few) {Few real minority\\examples};
+    \node[modelbox,right=of few,text width=3.2cm,minimum height=0.8cm] (cap) {Small absolute\\synthetic quota};
+    \node[outputbox,right=of cap,text width=3.2cm,minimum height=0.8cm] (gap) {Residual class-support\\gap};
+    \draw[blue!35,line width=1.1pt] (few.east) -- (cap.west);
+    \draw[blue!35,line width=1.1pt] (cap.east) -- (gap.west);
+    \fill[teal] ($(few.east)!0.5!(cap.west)$) circle (1.5pt);
+    \fill[teal] ($(cap.east)!0.5!(gap.west)$) circle (1.5pt);
+  \end{tikzpicture}}\par
+  \vspace{0.18cm}
+  {\scriptsize\textcolor{coral}{\bfseries Interpretation:} this is a plausible constraint on F1 gains, not a proven causal breakdown of the reported results.\par}
+  \vfill
+  \note{Explain that the synthesis budget deliberately avoids generating more examples than the real count in a class. A minority class with a small original sample count therefore gets a small absolute number of synthetic examples. The DermaMNIST plan shows AKIEC with 228 real examples and 114 planned flow additions, while NV has 4,693 real examples and no additions; counts are from outputs/full/runs_f3acfa04fdf3ec7c/full_plan.csv. This preserves a conservative augmentation ratio, but cannot erase the scale gap or guarantee useful class-boundary examples. Macro-F1’s equal class weighting does not make the classifier immune to data scarcity. Present this as a plausible contributor, not a proven causal attribution.}
+\end{frame}
+
+% --- SLIDE 10 ---
+\begin{frame}{ACGAN mechanism}
+  {\small\textcolor{muted}{Label-conditioned synthesis with real/fake and class feedback}\par}
+  \vfill
+  \begin{columns}[c,onlytextwidth]
+    \column{0.64\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{%
+      \begin{tikzpicture}[node distance=0.34cm]
+        \node[nodebox,minimum width=1.1cm] (noise) {Noise $z$};
+        \node[nodebox,below=0.45cm of noise,minimum width=1.1cm] (label) {Class $y$};
+        \node[modelbox,right=0.45cm of noise,minimum width=1.5cm,minimum height=1.0cm] (gen) {\textbf{Generator}\\$G(z,y)$};
+        \node[outputbox,right=0.4cm of gen,minimum width=1.1cm] (image) {Synthetic\\$\tilde{x}$};
+        \node[modelbox,right=0.4cm of image,minimum width=1.5cm,minimum height=1.0cm] (disc) {\textbf{Discriminator}\\$D(x)$};
+        \node[nodebox,below left=0.45cm and 0.05cm of disc,minimum width=1.25cm] (src) {Real / fake\\score};
+        \node[nodebox,below right=0.45cm and 0.05cm of disc,minimum width=1.25cm] (aux) {Auxiliary\\class $C(x)$};
+        \node[nodebox,above=0.35cm of disc,minimum width=1.3cm] (real) {Real image $x$};
+        \draw[flowarrow] (noise) -- (gen);
+        \draw[flowarrow] (label.east) -| (gen.south west);
+        \draw[flowarrow] (gen) -- (image);
+        \draw[flowarrow] (image) -- (disc);
+        \draw[flowarrow] (real) -- (disc);
+        \draw[softarrow] (disc.south) -- (src.north);
+        \draw[softarrow] (disc.south) -- (aux.north);
+      \end{tikzpicture}}\par
+    \column{0.33\textwidth}
+      \begin{block}{Training signal}
+        \footnotesize
+        $L_D=L_{\mathrm{adv}}+\lambda L_{\mathrm{aux}}$\\[0.4em]
+        $L_G=L_{\mathrm{adv}}+\lambda L_{\mathrm{class}}$\\[0.55em]
+        The label embedding conditions $G$; class loss penalizes label mismatch.
+      \end{block}
+  \end{columns}
+  \vspace{0.25cm}
+  \begin{alertblock}{Important distinction}
+    \small
+    Canonical ACGAN: auxiliary head. ReACGAN v5: source head + embedding/proxy D2D-CE.
+  \end{alertblock}
+  \smallsource{Mechanism overview: Odena et al., Auxiliary Classifier GANs (2017); implementation details are read from \texttt{medaug/models/reacgan.py}.}
+  \note{Explain the two outputs: source realism and class identity. The class label enters the generator, and classifier loss pushes generated samples toward the requested category. Then distinguish the conceptual ACGAN diagram from the actual v5 discriminator: it has a source head plus a normalized embedding and learned class proxies for D2D-CE, not a standard auxiliary softmax head.}
+\end{frame}
+
+% --- SLIDE 11 ---
+\begin{frame}{Image-generation limitations: failure modes and dataset stressors}
+  {\small\textcolor{navy}{\bfseries 1. Failure modes to inspect}\par}
+  \vspace{0.08cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.235\textwidth}
+      \colorbox{coral!10}{\parbox{0.94\linewidth}{\scriptsize\textcolor{coral}{\bfseries Detail loss}\\Fine structures are lost.}}
+    \column{0.235\textwidth}
+      \colorbox{gold!12}{\parbox{0.94\linewidth}{\scriptsize\textcolor{gold!80!black}{\bfseries Noise / artifacts}\\Spurious texture or edges.}}
+    \column{0.235\textwidth}
+      \colorbox{blue!10}{\parbox{0.94\linewidth}{\scriptsize\textcolor{blue}{\bfseries Low diversity}\\Repeated class prototypes.}}
+    \column{0.235\textwidth}
+      \colorbox{teal!10}{\parbox{0.94\linewidth}{\scriptsize\textcolor{teal}{\bfseries Feature loss}\\Diagnostic cues vanish.}}
+  \end{columns}
+  \vspace{0.2cm}
+  {\small\textcolor{navy}{\bfseries 2. Dataset-specific stressors}\par}
+  \vspace{0.08cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.24\textwidth}
+      \centering
+      \includegraphics[width=0.88\linewidth,height=2.65cm,keepaspectratio]{stressor_derma.png}\\[0.04cm]
+      {\scriptsize\textbf{DermaMNIST (C0)}\\lesion color and margins}
+    \column{0.24\textwidth}
+      \centering
+      \includegraphics[width=0.88\linewidth,height=2.65cm,keepaspectratio]{stressor_path.png}\\[0.04cm]
+      {\scriptsize\textbf{PathMNIST (C7)}\\tissue microtexture}
+    \column{0.24\textwidth}
+      \centering
+      \includegraphics[width=0.88\linewidth,height=2.65cm,keepaspectratio]{stressor_oct.png}\\[0.04cm]
+      {\scriptsize\textbf{OCTMNIST (C1)}\\retinal layers and borders}
+    \column{0.24\textwidth}
+      \centering
+      \includegraphics[width=0.88\linewidth,height=2.65cm,keepaspectratio]{stressor_retina.png}\\[0.04cm]
+      {\scriptsize\textbf{RetinaMNIST (C1)}\\vessel / grade cues}
+  \end{columns}
+  \vfill
+  {\scriptsize Top row: real training scans; bottom row: generated G3\_v5 samples showing margin blur, texture repetition, or vessel smoothing.\\[0.06cm]
+  \textcolor{coral}{\bfseries FID \& NN check:} G4 reaches lowest mean FID (48.92 vs 142.87 for G3\_v5), yet downstream F1 depends strongly on modality.\par}
+  \note{Use the first section as a checklist: detail loss, artifacts, mode repetition, and loss of class-discriminative structures. In the second section, connect each dataset to its visual demands. The preview images show training examples in the upper row and E12 samples in the lower row. BloodMNIST has cell-shape sensitivities but no E12 preview in the supplied image tree. Do not treat these grids as a formal image-quality evaluation; the score file has no FID/KID or diversity measure.}
+\end{frame}
+
+% --- SLIDE 12 ---
+\begin{frame}{Mode collapse: correct class, limited within-class variety}
+  \vfill
+  \begin{columns}[c,onlytextwidth]
+    \column{0.51\textwidth}
+      \centering
+      \resizebox{0.96\linewidth}{!}{%
+      \begin{tikzpicture}[node distance=0.36cm]
+        \node[nodebox,minimum width=1.0cm] (z1) {$z_1$};
+        \node[nodebox,below=0.22cm of z1,minimum width=1.0cm] (z2) {$z_2$};
+        \node[nodebox,below=0.22cm of z2,minimum width=1.0cm] (z3) {$z_3$};
+        \node[modelbox,right=0.82cm of z2,minimum width=1.45cm,minimum height=0.88cm] (g) {ACGAN\\$G(z,y)$};
+        \node[nodebox,above=0.18cm of g,minimum width=1.15cm] (y) {same class $y$};
+        \node[outputbox,right=0.78cm of g,yshift=0.62cm,minimum width=1.35cm] (x1) {Sample $x_1$};
+        \node[outputbox,below=0.18cm of x1,minimum width=1.35cm] (x2) {Sample $x_2$};
+        \node[outputbox,below=0.18cm of x2,minimum width=1.35cm] (x3) {Sample $x_3$};
+        \draw[blue!35,line width=0.9pt] (z1.east) -- (g.west);
+        \draw[blue!35,line width=0.9pt] (z2.east) -- (g.west);
+        \draw[blue!35,line width=0.9pt] (z3.east) -- (g.west);
+        \draw[teal!55,line width=0.9pt] (y.south) -- (g.north);
+        \draw[blue!35,line width=0.9pt] (g.east) -- (x1.west);
+        \draw[blue!35,line width=0.9pt] (g.east) -- (x2.west);
+        \draw[blue!35,line width=0.9pt] (g.east) -- (x3.west);
+        \node[font=\scriptsize,text=coral,align=center,below=0.22cm of x3] {few recurring\\prototypes};
+      \end{tikzpicture}}\par
+      \vspace{0.12cm}
+      {\scriptsize\color{muted}Illustration: different latent inputs can map to a narrow set of samples for the same label.\par}
+    \column{0.45\textwidth}
+      \begin{block}{Why ACGAN is susceptible}
+        \begin{itemize}\small\setlength\itemsep{0.25em}
+          \item Adversarial updates may destabilize training.
+          \item Class loss does not require within-class diversity.
+          \item Few minority samples limit mode coverage.
+        \end{itemize}
+      \end{block}
+      \vspace{0.12cm}
+      \begin{block}{Possible medical-image effects}
+        \footnotesize
+        Repeated patterns may miss rare lesions or structures despite correct labels.
+      \end{block}
+  \end{columns}
+  \vspace{0.2cm}
+  \begin{alertblock}{Evidence status}
+    \small
+    Supported by NN L2 \& FID audits: G4 reaches lower FID (48.9), while GANs rely on diversity selection.
+  \end{alertblock}
+  \vfill
+  \note{Explain that a conditional label controls class identity but not how much within-class variation is covered. In an adversarial game, generator and discriminator updates can be unstable; the auxiliary classifier may reward a small set of easy, correctly labeled prototypes. Limited minority data makes coverage harder. In medical images, this could repeat a subset of lesion, vessel, cell, or tissue morphologies and omit rarer diagnostic patterns. This is a theoretical risk, not an observed result for these experiments: no per-class diversity, precision-recall, or nearest-neighbor duplication analysis was supplied.}
+\end{frame}
+
+% --- SLIDE 13 ---
+\begin{frame}{Why OCTMNIST can be vulnerable to border artifacts}
+  \vfill
+  \begin{columns}[c,onlytextwidth]
+    \column{0.62\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{%
+      \begin{tikzpicture}
+        \node[
+          draw=navy!20,
+          rounded corners=2pt,
+          inner sep=2pt
+        ] (octgrid) {\includegraphics[width=9.2cm,keepaspectratio]{preview_1.png}};
+        % --- 2 ô đỏ khoanh vùng viền sáng (xóa 2 lệnh \draw dưới nếu muốn bỏ) ---
+        \draw[coral,very thick,dashed]
+          ([xshift=2.20cm,yshift=-0.47cm]octgrid.north west)
+          rectangle
+          ([xshift=3.43cm,yshift=-1.71cm]octgrid.north west);
+        \draw[coral,very thick,dashed]
+          ([xshift=3.61cm,yshift=-1.72cm]octgrid.north west)
+          rectangle
+          ([xshift=4.85cm,yshift=-2.96cm]octgrid.north west);
+      \end{tikzpicture}}\par
+      \vspace{0.12cm}
+      {\scriptsize\color{muted}E12 DME preview: upper row = training images; lower row = E12 samples. Red outlines flag examples with bright edge regions.\par}
+    \column{0.34\textwidth}
+      \begin{block}{Mechanism / proposed explanation}
+        \small
+        Bright borders are repeated high-contrast cues. Models may learn borders instead of retinal layers.
+      \end{block}
+      \vspace{0.12cm}
+      \begin{itemize}\small\setlength\itemsep{0.28em}
+        \item Audit border width and intensity.
+        \item Ablate border removal, crop, and normalization.
+        \item Inspect generated edge patterns.
+      \end{itemize}
+  \end{columns}
+  \vspace{0.22cm}
+  \begin{alertblock}{Evidence check}
+    \small
+    CSV: E14 Macro-F1 = 0.855; B0 = 0.685. Border effects are unproven as a cause.
+  \end{alertblock}
+  \vfill
+  \note{Explain the proposed mechanism: a bright frame is a consistent, high-contrast feature. A generator may learn it as part of the empirical distribution. The refreshed OCTMNIST table reports E14 macro-F1 of 0.855 versus 0.685 for B0; E12 reaches 0.845. Border effects remain a preprocessing hypothesis, not a demonstrated cause.}
+\end{frame}
+
+% --- SLIDE 14 ---
+\begin{frame}{Why RetinaMNIST detail preservation is difficult}
+  \vfill
+  \begin{columns}[c,onlytextwidth]
+    \column{0.62\textwidth}
+      \centering
+      \vspace{0.25cm}
+      \fboxsep=2pt
+      \fcolorbox{navy!20}{white}{%
+        \includegraphics[width=0.96\linewidth,keepaspectratio]{preview_2.png}%
+      }\par
+      \vspace{0.1cm}
+      {\scriptsize\color{muted}E12 preview, Retina grade 1: upper row = original training images; lower row = generated samples.\par}
+      \vspace{0.28cm}
+      \begin{alertblock}{Observed vs. proposed}
+        \small
+        CSV Macro-F1: B0 = 0.356; E14 = 0.327. Vessel-aware methods remain untested.
+      \end{alertblock}
+    \column{0.34\textwidth}
+      \begin{block}{Why small features matter}
+        \small
+        Five grades differ subtly. Vessel details and micro-lesions may be lost by $64\times64$ downsampling.
+      \end{block}
+      \vspace{0.25cm}
+      \centering
+      \begin{tikzpicture}[scale=0.82]
+        \fill[black!88] (0,0) circle (0.85);
+        \draw[coral,line width=2pt] (0,-0.65) .. controls (0.02,-0.3) and (-0.25,-0.12) .. (-0.62,0.08);
+        \draw[coral,line width=1.4pt] (0,-0.38) .. controls (0.25,-0.25) and (0.34,0.0) .. (0.62,0.18);
+        \draw[coral,line width=1pt] (-0.25,-0.12) .. controls (-0.4,0.12) and (-0.35,0.32) .. (-0.48,0.55);
+      \end{tikzpicture}\par
+      \vspace{0.08cm}
+      {\scriptsize\color{muted}Illustrative vessel map; not an annotation.\par}
+  \end{columns}
+  \vfill
+  \note{The retinal preview compares original training images in its top row with E12 generated samples in its lower row. The vessel map is illustrative, not a supplied annotation. Explain that five ordered severity grades depend on subtle appearances; downsampling and limited resolution can erase diagnostic features. Vessel segmentation or vessel-aware features are candidate interventions and require ablation. The refreshed CSV shows B0 macro-F1 0.356 and E14 0.327; these results do not establish image fidelity as the cause.}
+\end{frame}
+
+% --- SLIDE 15 ---
+\begin{frame}{Why Flow Matching? Learn a transport field}
+  \vfill
+  \begin{columns}[T,onlytextwidth]
+    \column{0.61\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{%
+      \begin{tikzpicture}[node distance=0.25cm]
+        \node[nodebox,minimum width=1.35cm,minimum height=0.9cm] (z) {Noise\\$x_0$};
+        \node[nodebox,right=0.25cm of z,minimum width=1.5cm,minimum height=0.9cm] (xt) {Path point\\$x_t$};
+        \node[modelbox,right=0.25cm of xt,minimum width=1.75cm,minimum height=0.9cm] (v) {Velocity field\\$v_\theta(x_t,t,y)$};
+        \node[outputbox,right=0.2cm of v,minimum width=1.05cm,minimum height=0.9cm,font=\scriptsize] (ode) {ODE\\solver};
+        \node[outputbox,right=0.2cm of ode,minimum width=1.05cm,minimum height=0.9cm] (x1) {Image\\$x_1$};
+        \draw[flowarrow] (z) -- (xt);
+        \draw[flowarrow] (xt) -- (v);
+        \draw[softarrow] (v) -- (ode);
+        \draw[softarrow] (ode) -- (x1);
+        \node[align=center,font=\small,below=0.55cm of xt,xshift=1.1cm] (eq) {
+          $x_t=(1-t)x_0+tx_1,\qquad v^*=x_1-x_0$\\[0.25em]
+          $\mathcal{L}_{FM}=\mathbb{E}\|v_\theta-v^*\|_2^2$
+        };
+        \draw[teal,dashed] (eq.north) -- (xt.south);
+      \end{tikzpicture}}\par
+      \vspace{0.25cm}
+      \begin{block}{Why it is relevant}
+        \small
+        Vector-field regression avoids the GAN discriminator game and may reduce training instability.
+      \end{block}
+    \column{0.35\textwidth}
+      \begin{block}{MedMNIST implementation}
+        \small
+        \textbf{E12:} pixel-space CFM.\\[0.25em]
+        \textbf{E14:} CFM + adversarial and class losses.\\[0.25em]
+        \textbf{Sampling:} 24-step Heun integration.
+      \end{block}
+      \vspace{0.18cm}
+      \begin{alertblock}{Caveat}
+        \small
+        Flow matching does not guarantee diversity. E14 also uses a critic.
+      \end{alertblock}
+  \end{columns}
+  \smallsource{Concept: Lipman et al., ``Flow Matching for Generative Modeling'' (ICLR 2023). Project implementation: \texttt{medaug/generators/flow.py}.}
+  \note{Start from noise and a training image, choose an interpolation time, and regress the target velocity that transports the sample along the path. At inference, integrate the learned field to obtain an image. The primary objective avoids a discriminator min-max game, which can help with GAN-specific instability, but does not guarantee diversity or prevent all collapse. In this repository E12 is pixel CFM; E14 adds weak adversarial and class terms, so describe it precisely.}
+\end{frame}
+
+% --- SLIDE 16 ---
+\begin{frame}{Improved ACGAN: what ReACGAN v5 actually changes}
+  \vfill
+  \begin{columns}[c,onlytextwidth]
+    \column{0.55\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{%
+      \begin{tikzpicture}[node distance=0.35cm]
+        \node[nodebox,minimum width=1.25cm] (zy) {$z$ + label};
+        \node[modelbox,right=of zy,minimum width=2.2cm,minimum height=1.05cm] (g) {Generator\\4 residual up blocks\\bilinear + CBN};
+        \node[outputbox,right=of g,minimum width=1.2cm] (fake) {Fake $x$};
+        \node[modelbox,below=1.0cm of fake,minimum width=2.2cm,minimum height=1.05cm] (d) {Discriminator\\5 residual down blocks\\spectral norm};
+        \node[nodebox,left=of d,minimum width=1.25cm] (real) {Real $x$};
+        \node[outputbox,right=of d,minimum width=1.85cm] (heads) {Source logit\\Embedding +\\class proxies};
+        \draw[flowarrow] (zy) -- (g);
+        \draw[flowarrow] (g) -- (fake);
+        \draw[flowarrow] (fake) -- (d);
+        \draw[flowarrow] (real) -- (d);
+        \draw[softarrow] (d) -- (heads);
+        \node[font=\scriptsize,align=center,below=0.22cm of d] {Hinge source loss + D2D-CE};
+      \end{tikzpicture}}\par
+      \vspace{0.15cm}
+      {\scriptsize\color{muted}Target size: $64\times64$; label-conditioned residual architecture.\par}
+    \column{0.42\textwidth}
+      \begin{block}{Implemented modifications}
+        \begin{itemize}\small\setlength\itemsep{0.32em}
+          \item Conditional BatchNorm, class embeddings, spectral norm, orthogonal initialization.
+          \item Hinge loss + D2D-CE proxies, not a classic auxiliary head.
+          \item Channel-aware DiffAugment and EMA weights.
+          \item Latent inversion, 5-NN SLERP, and margin/diversity selection.
+        \end{itemize}
+      \end{block}
+  \end{columns}
+  \vspace{0.2cm}
+  {\scriptsize\textcolor{coral}{\bfseries Interpretation:} these implementation choices target stability and class consistency; visual clarity and clinical fidelity still require direct evaluation.\par}
+  \vfill
+  \note{Walk through the actual changes, avoiding invented ACGAN components. The generator starts from noise plus a label embedding, then uses four residual bilinear-upsample blocks with conditional batch normalization. The discriminator uses residual downsampling and spectral normalization, with a source score and embedding-to-proxy class supervision. Training combines hinge loss, D2D-CE, channel-aware differentiable augmentation, and EMA. At sampling, the code inverts real minority examples into latent space, interpolates nearby embeddings with SLERP, then selects candidates using class margins and diversity. These are implementation facts from medaug/models/reacgan.py, medaug/generators/acgan.py, and medaug/generators/slerp.py; they target stability and class consistency, not proof of clearer images.}
+\end{frame}
+
+% --- SLIDE 17 ---
+\begin{frame}{Evaluation plan: keep image quality separate from classifier utility}
+  \vfill
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+      \begin{block}{Image generation quality}
+        \begin{itemize}\small\setlength\itemsep{0.45em}
+          \item Review anatomy and artifacts.
+          \item Measure FID/KID and feature coverage.
+          \item Check memorization and duplicates.
+          \item Test OCT borders and Retina vessels.
+        \end{itemize}
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{block}{Downstream classification}
+        \begin{itemize}\small\setlength\itemsep{0.45em}
+          \item Report Macro-F1, balanced accuracy, and recall.
+          \item Exclude test data from synthesis and selection.
+          \item Repeat seeds and report uncertainty.
+          \item Use the same protocol for every method.
+        \end{itemize}
+      \end{block}
+  \end{columns}
+  \vspace{0.45cm}
+  \begin{beamercolorbox}[wd=\textwidth,rounded=true,sep=0.32cm,center]{block title}
+    {\normalsize\bfseries Take-home: balance is not realism; realism is not utility. Measure both.}
+  \end{beamercolorbox}
+  \smallsource{Results cover all 11 datasets across B0--E14 (including G2 cDCGAN) and canonical Inception-v3 FID (G2, G3, G3\_v5, G4).}
+  \note{Close by stating the evidence gap and the next experiment. Evaluate sample fidelity, coverage, and memorization separately from classifier macro-F1 and balanced accuracy. Add multiple seeds, class-level reports, and controlled preprocessing ablations. The current supported conclusion is dataset-dependent downstream utility: B2 is strongest on PathMNIST, while E14 leads DermaMNIST. Nothing in these CSV scores alone establishes generation quality.}
+\end{frame}
+
+% --- SLIDE 18 ---
+\begin{frame}{Selected references}
+  \vfill
+  \small
+  \begin{enumerate}\setlength\itemsep{0.5em}
+    \item Odena, A., Olah, C., and Shlens, J. ``Conditional Image Synthesis With Auxiliary Classifier GANs.'' \textit{ICML}, 2017.
+    \item Salimans, T. et al. ``Improved Techniques for Training GANs.'' \textit{NeurIPS}, 2016.
+    \item Ho, J., Jain, A., and Abbeel, P. ``Denoising Diffusion Probabilistic Models.'' \textit{NeurIPS}, 2020.
+    \item Lipman, Y. et al. ``Flow Matching for Generative Modeling.'' \textit{ICLR}, 2023.
+    \item Yang, J. et al. ``MedMNIST v2: A Large-Scale Lightweight Benchmark for 2D and 3D Biomedical Image Classification.'' \textit{Scientific Data}, 2023.
+    \item Project artifacts: \texttt{result/eval\_all\_11\_final\_with\_G4\_v5.csv}; \texttt{medaug/config.py}; \texttt{medaug/models/reacgan.py}; \texttt{medaug/generators/flow.py}; \texttt{medaug/generators/slerp.py}.
+  \end{enumerate}
+  \vfill
+  \note{Use this slide for questions and to point readers to the specific local CSV and source modules.}
+\end{frame}
+
+\end{document}

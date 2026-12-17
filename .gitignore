@@ -8,3 +8,4 @@ outputs/
 *.pt
 *.npz
 *.part
+_kaggle_out/

@@ -1,0 +1,79 @@
+dataset,class_id,class_name,real_train_count,median_class_count,max_class_count,is_minority,raw_quota,was_proportionally_scaled,scale_factor,synthetic_quota,final_train_count
+pathmnist,0,adipose,624,634.0,859,True,118,False,1.0,118,742
+pathmnist,1,background,634,634.0,859,False,0,False,1.0,0,634
+pathmnist,2,debris,691,634.0,859,False,0,False,1.0,0,691
+pathmnist,3,lymphocytes,693,634.0,859,False,0,False,1.0,0,693
+pathmnist,4,mucus,534,634.0,859,True,163,False,1.0,163,697
+pathmnist,5,smooth muscle,812,634.0,859,False,0,False,1.0,0,812
+pathmnist,6,normal colon mucosa,526,634.0,859,True,167,False,1.0,167,693
+pathmnist,7,cancer-associated stroma,627,634.0,859,True,116,False,1.0,116,743
+pathmnist,8,colorectal adenocarcinoma epithelium,859,634.0,859,False,0,False,1.0,0,859
+dermamnist,0,actinic keratoses and intraepithelial carcinoma,228,359.0,4693,True,456,False,1.0,456,684
+dermamnist,1,basal cell carcinoma,359,359.0,4693,False,0,False,1.0,0,359
+dermamnist,2,benign keratosis-like lesions,769,359.0,4693,False,0,False,1.0,0,769
+dermamnist,3,dermatofibroma,80,359.0,4693,True,160,False,1.0,160,240
+dermamnist,4,melanoma,779,359.0,4693,False,0,False,1.0,0,779
+dermamnist,5,melanocytic nevi,4693,359.0,4693,False,0,False,1.0,0,4693
+dermamnist,6,vascular lesions,99,359.0,4693,True,198,False,1.0,198,297
+octmnist,0,choroidal neovascularization,2061,1345.0,2833,False,0,False,1.0,0,2061
+octmnist,1,diabetic macular edema,629,1345.0,2833,True,1102,False,1.0,1102,1731
+octmnist,2,drusen,477,1345.0,2833,True,954,False,1.0,954,1431
+octmnist,3,normal,2833,1345.0,2833,False,0,False,1.0,0,2833
+pneumoniamnist,0,normal,1214,2354.0,3494,True,1140,False,1.0,1140,2354
+pneumoniamnist,1,pneumonia,3494,2354.0,3494,False,0,False,1.0,0,3494
+retinamnist,0,0,486,194.0,486,False,0,False,1.0,0,486
+retinamnist,1,1,128,194.0,486,True,179,False,1.0,179,307
+retinamnist,2,2,206,194.0,486,False,0,False,1.0,0,206
+retinamnist,3,3,194,194.0,486,False,0,False,1.0,0,194
+retinamnist,4,4,66,194.0,486,True,132,False,1.0,132,198
+breastmnist,0,malignant,147,273.0,399,True,126,False,1.0,126,273
+breastmnist,1,"normal, benign",399,273.0,399,False,0,False,1.0,0,399
+bloodmnist,0,basophil,428,684.0,1169,True,371,False,1.0,371,799
+bloodmnist,1,eosinophil,1094,684.0,1169,False,0,False,1.0,0,1094
+bloodmnist,2,erythroblast,544,684.0,1169,True,313,False,1.0,313,857
+bloodmnist,3,"immature granulocytes(myelocytes, metamyelocytes and promyelocytes)",1017,684.0,1169,False,0,False,1.0,0,1017
+bloodmnist,4,lymphocyte,426,684.0,1169,True,372,False,1.0,372,798
+bloodmnist,5,monocyte,498,684.0,1169,True,336,False,1.0,336,834
+bloodmnist,6,neutrophil,1169,684.0,1169,False,0,False,1.0,0,1169
+bloodmnist,7,platelet,824,684.0,1169,False,0,False,1.0,0,824
+tissuemnist,0,"Collecting Duct, Connecting Tubule",1925,493.0,1925,False,0,False,1.0,0,1925
+tissuemnist,1,Distal Convoluted Tubule,283,493.0,1925,True,566,False,1.0,566,849
+tissuemnist,2,Glomerular endothelial cells,213,493.0,1925,True,426,False,1.0,426,639
+tissuemnist,3,Interstitial endothelial cells,559,493.0,1925,False,0,False,1.0,0,559
+tissuemnist,4,Leukocytes,427,493.0,1925,True,749,False,1.0,749,1176
+tissuemnist,5,Podocytes,279,493.0,1925,True,558,False,1.0,558,837
+tissuemnist,6,Proximal Tubule Segments,1422,493.0,1925,False,0,False,1.0,0,1422
+tissuemnist,7,Thick Ascending Limb,892,493.0,1925,False,0,False,1.0,0,892
+organamnist,0,bladder,340,618.0,1070,True,365,False,1.0,365,705
+organamnist,1,femur-left,241,618.0,1070,True,415,False,1.0,415,656
+organamnist,2,femur-right,236,618.0,1070,True,417,False,1.0,417,653
+organamnist,3,heart,256,618.0,1070,True,407,False,1.0,407,663
+organamnist,4,kidney-left,688,618.0,1070,False,0,False,1.0,0,688
+organamnist,5,kidney-right,663,618.0,1070,False,0,False,1.0,0,663
+organamnist,6,liver,1070,618.0,1070,False,0,False,1.0,0,1070
+organamnist,7,lung-left,680,618.0,1070,False,0,False,1.0,0,680
+organamnist,8,lung-right,682,618.0,1070,False,0,False,1.0,0,682
+organamnist,9,pancreas,526,618.0,1070,True,272,False,1.0,272,798
+organamnist,10,spleen,618,618.0,1070,False,0,False,1.0,0,618
+organcmnist,0,bladder,531,503.0,1381,False,0,False,1.0,0,531
+organcmnist,1,femur-left,286,503.0,1381,True,548,False,1.0,548,834
+organcmnist,2,femur-right,275,503.0,1381,True,550,False,1.0,550,825
+organcmnist,3,heart,278,503.0,1381,True,552,False,1.0,552,830
+organcmnist,4,kidney-left,503,503.0,1381,False,0,False,1.0,0,503
+organcmnist,5,kidney-right,541,503.0,1381,False,0,False,1.0,0,541
+organcmnist,6,liver,1381,503.0,1381,False,0,False,1.0,0,1381
+organcmnist,7,lung-left,463,503.0,1381,True,459,False,1.0,459,922
+organcmnist,8,lung-right,473,503.0,1381,True,454,False,1.0,454,927
+organcmnist,9,pancreas,542,503.0,1381,False,0,False,1.0,0,542
+organcmnist,10,spleen,727,503.0,1381,False,0,False,1.0,0,727
+organsmnist,0,bladder,494,482.0,1492,False,0,False,1.0,0,494
+organsmnist,1,femur-left,271,482.0,1492,True,542,False,1.0,542,813
+organsmnist,2,femur-right,264,482.0,1492,True,528,False,1.0,528,792
+organsmnist,3,heart,311,482.0,1492,True,591,False,1.0,591,902
+organsmnist,4,kidney-left,488,482.0,1492,False,0,False,1.0,0,488
+organsmnist,5,kidney-right,482,482.0,1492,False,0,False,1.0,0,482
+organsmnist,6,liver,1492,482.0,1492,False,0,False,1.0,0,1492
+organsmnist,7,lung-left,319,482.0,1492,True,587,False,1.0,587,906
+organsmnist,8,lung-right,346,482.0,1492,True,573,False,1.0,573,919
+organsmnist,9,pancreas,863,482.0,1492,False,0,False,1.0,0,863
+organsmnist,10,spleen,670,482.0,1492,False,0,False,1.0,0,670

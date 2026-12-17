@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedAugment Studio — Conditional Medical Image Synthesis &amp; Diagnostics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="/static/app.js" type="module" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-name">MedAugment Studio</span>
+        <span class="brand-tag mono">MEDMNIST+ 64×64</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <ul>
+          <li><a href="#specimens">Specimens</a></li>
+          <li><a href="#privacy">Non-Memorization</a></li>
+          <li><a href="#diagnostics">Triage &amp; Grad-CAM</a></li>
+          <li><a href="#benchmarks">Benchmarks</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-protocol-open">Protocol</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- SECTION 0: EDITORIAL SPLIT HERO -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow mono" data-reveal>TOPIC #30 | MEDMNIST+ 64×64 | CLINICAL BENCHMARK</p>
+          <h1 data-reveal>Rebalancing Rare-Disease Diagnostics with Synthetic Scans</h1>
+          <p class="hero-sub" data-reveal>
+            Multi-model conditional synthesis and Grad-CAM triage benchmarked across 11 medical imaging modalities.
+          </p>
+          <div class="hero-cta" data-reveal>
+            <a class="btn btn-primary" href="#specimens">Explore Specimens</a>
+            <a class="btn btn-outline" href="#benchmarks">Read Benchmark</a>
+          </div>
+          <div class="hero-meta mono" aria-label="Study protocol summary" data-reveal>
+            <span>11 Datasets</span>
+            <span class="sep" aria-hidden="true">|</span>
+            <span>10 Conditions (B0–E14)</span>
+            <span class="sep" aria-hidden="true">|</span>
+            <span>100% Train-Only</span>
+            <span class="sep" aria-hidden="true">|</span>
+            <span>ResNet-18 Eval</span>
+          </div>
+        </div>
+
+        <figure class="hero-plate" data-reveal>
+          <div class="hero-plate-grid" id="hero-tiles">
+            <!-- Populated with 4 real DermaMNIST scans by app.js -->
+          </div>
+          <figcaption class="hero-plate-footer">
+            <div class="ratio-track" role="img" aria-label="DermaMNIST minority class balance: 33% real, 67% synthetic">
+              <div class="ratio-real" style="inline-size: 33%;"></div>
+              <div class="ratio-syn" style="inline-size: 67%;"></div>
+            </div>
+            <div class="ratio-labels mono">
+              <span>33% Real</span>
+              <span>67% Synthetic · DermaMNIST C0 Pool</span>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SECTION 1: SPECIMEN & MULTI-MODEL EXPLORER -->
+    <section class="page-section section-tinted" id="specimens" aria-labelledby="specimens-heading">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="section-index mono">01 / SPECIMEN EXPLORER</p>
+            <h2 id="specimens-heading">Dataset &amp; Multi-Model Gallery</h2>
+          </div>
+          <div class="section-head-actions">
+            <div class="pixel-switch" role="group" aria-label="Pixel upscaling mode">
+              <button type="button" class="seg-btn" id="btn-pixel-sharp" aria-pressed="true">Sharp 64px</button>
+              <button type="button" class="seg-btn" id="btn-pixel-smooth" aria-pressed="false">Smooth</button>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-ds-info">Dataset Notes</button>
+          </div>
+        </div>
+
+        <!-- Unified Dataset Selector Bar (PathMNIST first, DermaMNIST second) -->
+        <div class="dataset-bar" data-reveal>
+          <div class="control-group dataset-picker-group">
+            <span class="ctrl-label mono" id="lbl-all-ds">DATASET</span>
+            <div class="cdrop cdrop-dataset" id="all-ds-select" data-mono="true" data-labelledby="lbl-all-ds"></div>
+          </div>
+          <div class="ds-bar-meta mono" id="ds-bar-meta">Loading dataset metadata…</div>
+        </div>
+
+        <!-- Single-Row Filter & Action Controls -->
+        <search class="control-strip" aria-label="Specimen filters" data-reveal>
+          <div class="control-group">
+            <span class="ctrl-label mono" id="lbl-class">CLASS</span>
+            <div class="cdrop cdrop-class" id="class-select" data-labelledby="lbl-class"></div>
+          </div>
+
+          <div class="control-group">
+            <span class="ctrl-label mono">VIEW</span>
+            <div class="seg-group" role="group" aria-label="Sample source view" id="view-mode-group">
+              <button type="button" class="seg-btn" data-view="real" aria-pressed="false">Real</button>
+              <button type="button" class="seg-btn" data-view="synthetic" aria-pressed="false">Synthetic</button>
+              <button type="button" class="seg-btn" data-view="combined" aria-pressed="true">Combined</button>
+            </div>
+          </div>
+
+          <div class="control-group" id="model-control-wrap">
+            <span class="ctrl-label mono" id="lbl-model">MODEL</span>
+            <div class="cdrop cdrop-model" id="model-select" data-mono="true" data-labelledby="lbl-model"></div>
+          </div>
+
+          <div class="control-spacer"></div>
+
+          <div class="control-actions">
+            <label class="inline-check mono" id="turing-wrap">
+              <input type="checkbox" id="chk-hide-labels">
+              <span>Hide Labels</span>
+            </label>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-live" hidden>Live CPU Gen</button>
+            <a class="btn btn-outline btn-sm" id="btn-export-zip" href="#" download>Export .zip</a>
+          </div>
+        </search>
+
+        <!-- Quiet 1-Line Class Metadata Strip -->
+        <div class="meta-strip" id="class-meta-strip" data-reveal>
+          <div class="meta-strip-left">
+            <strong id="cls-title">Loading…</strong>
+            <span class="status-tag mono" id="cls-role-tag">—</span>
+          </div>
+          <div class="meta-strip-right mono">
+            <span id="cls-counts">—</span>
+            <span class="fid-inline" id="cls-fids"></span>
+            <button type="button" class="link-btn" id="btn-cls-note">Class Note</button>
+          </div>
+        </div>
+
+        <!-- Optional Live On-Demand CPU Generator Drawer (Spotlight datasets) -->
+        <div class="live-gen-panel" id="live-gen-panel" hidden>
+          <div class="live-gen-row">
+            <div class="live-field">
+              <span class="ctrl-label mono" id="lbl-live-count">SAMPLES</span>
+              <div class="cdrop cdrop-compact" id="live-count" data-mono="true" data-labelledby="lbl-live-count"></div>
+            </div>
+            <div class="live-field">
+              <label for="live-seed" class="ctrl-label mono">SEED</label>
+              <input type="number" id="live-seed" class="editorial-input mono" value="42" min="0" max="99999">
+            </div>
+            <div class="live-field">
+              <label for="live-trunc" class="ctrl-label mono">SCALE (<span id="live-trunc-val">0.90</span>)</label>
+              <input type="range" id="live-trunc" min="0.65" max="1.05" step="0.05" value="0.90">
+            </div>
+            <label class="inline-check mono">
+              <input type="checkbox" id="live-filter" checked>
+              <span>Zero-Label-Noise Filter</span>
+            </label>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-run-live">Synthesize Now</button>
+          </div>
+          <p class="live-status mono" id="live-status" aria-live="polite">
+            On-demand CPU synthesis using ReACGAN v5 + Farthest-Point semantic diversity selection.
+          </p>
+        </div>
+
+        <!-- Main 4x2 Specimen Grid -->
+        <div class="specimen-grid" id="specimen-grid" aria-live="polite"></div>
+
+        <!-- Collapsible Class Balance Chart -->
+        <details class="editorial-disclosure" id="balance-disclosure" data-reveal>
+          <summary class="mono">Dataset Class Balance — Real Train vs Added Synthetic Quota</summary>
+          <div class="disclosure-body">
+            <div class="chart-box chart-compact" id="chart-class-balance"></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- SECTION 2: NON-MEMORIZATION VERIFICATION -->
+    <section class="page-section" id="privacy" aria-labelledby="privacy-heading">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="section-index mono">02 / PRIVACY &amp; GENERALIZATION AUDIT</p>
+            <h2 id="privacy-heading">Non-Memorization Verification</h2>
+          </div>
+          <div class="nn-controls mono">
+            <span id="nn-summary-stats">Loading nearest-neighbor metrics…</span>
+            <div class="pager-group">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-nn-prev" aria-label="Previous pair">Prev</button>
+              <span class="pager-count" id="nn-pager-label">1 / 1</span>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-nn-next" aria-label="Next pair">Next</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="nn-stage" id="nn-stage">
+          <figure class="nn-figure" data-reveal>
+            <div class="nn-img-frame">
+              <img id="nn-syn-img" class="scan-img sharp" src="" alt="Generated synthetic medical scan" width="64" height="64" loading="lazy">
+            </div>
+            <figcaption class="nn-caption mono">
+              <span id="nn-syn-label">SYNTHETIC SAMPLE</span>
+              <span id="nn-syn-sub">Generated (Train-Only)</span>
+            </figcaption>
+          </figure>
+          <figure class="nn-figure" data-reveal>
+            <div class="nn-img-frame">
+              <img id="nn-real-img" class="scan-img sharp" src="" alt="Nearest real training scan" width="64" height="64" loading="lazy">
+            </div>
+            <figcaption class="nn-caption mono">
+              <span id="nn-real-label">NEAREST REAL TRAIN NEIGHBOR</span>
+              <span class="nn-l2-value" id="nn-l2-badge">L2 = — · Non-Copy</span>
+            </figcaption>
+          </figure>
+        </div>
+        <p class="empty-note mono" id="nn-empty-note" hidden>
+          No nearest-neighbor audit pairs for this majority class. Select a minority class (marked ★) in Specimen Explorer above.
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 3: CLINICAL TRIAGE & GRAD-CAM LIGHTBOX -->
+    <section class="page-section section-tinted" id="diagnostics" aria-labelledby="diagnostics-heading">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="section-index mono">03 / LIVE RESNET-18 INFERENCE &amp; EXPLAINABILITY</p>
+            <h2 id="diagnostics-heading">Clinical Triage &amp; Grad-CAM Comparison</h2>
+          </div>
+          <div class="section-head-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-batch-open">Batch CSV Screening</button>
+          </div>
+        </div>
+
+        <div class="diag-unavailable" id="diag-unavailable" hidden>
+          <p class="mono" id="diag-unavailable-msg">
+            Live ResNet-18 checkpoints are mounted for the 4 Spotlight datasets (PathMNIST, DermaMNIST, OCTMNIST, PneumoniaMNIST).
+          </p>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-switch-spotlight">Switch to PathMNIST</button>
+        </div>
+
+        <div id="diag-workspace">
+          <!-- Single-row Triage Controls -->
+          <div class="control-strip diag-controls" data-reveal>
+            <div class="control-group grow">
+              <span class="ctrl-label mono" id="lbl-test-case">TEST CASE</span>
+              <div class="cdrop cdrop-grow" id="test-case-select" data-labelledby="lbl-test-case"></div>
+            </div>
+            <label class="inline-check mono">
+              <input type="checkbox" id="chk-wins-only" checked>
+              <span>G3_v5 Fixes B0</span>
+            </label>
+            <div class="control-group">
+              <span class="ctrl-label mono" id="lbl-clf-a">MODEL A</span>
+              <div class="cdrop cdrop-clf" id="clf-a-select" data-mono="true" data-labelledby="lbl-clf-a"></div>
+            </div>
+            <div class="control-group">
+              <span class="ctrl-label mono" id="lbl-clf-b">MODEL B</span>
+              <div class="cdrop cdrop-clf" id="clf-b-select" data-mono="true" data-labelledby="lbl-clf-b"></div>
+            </div>
+            <div class="control-group">
+              <label for="cam-alpha" class="ctrl-label mono">CAM (<span id="cam-alpha-val">0.45</span>)</label>
+              <input type="range" id="cam-alpha" min="0.15" max="0.75" step="0.05" value="0.45">
+            </div>
+            <label class="btn btn-outline btn-sm file-btn">
+              <span>Upload Scan</span>
+              <input type="file" id="upload-scan-input" accept=".png,.jpg,.jpeg" hidden>
+            </label>
+          </div>
+
+          <!-- Unified 3-Card Diagnostic Lightbox (Equal Heights) -->
+          <div class="triptych-grid" id="diag-triptych" aria-live="polite">
+            <article class="diag-card" data-reveal>
+              <header class="diag-card-head mono">
+                <span>01 / INPUT SPECIMEN</span>
+                <span id="diag-inp-meta">64×64</span>
+              </header>
+              <div class="diag-frame">
+                <img id="diag-inp-img" class="scan-img sharp" src="" alt="Standardized 64x64 medical input scan" width="256" height="256">
+              </div>
+              <footer class="diag-card-foot">
+                <p class="diag-pred" id="diag-inp-title">—</p>
+                <p class="diag-sub mono" id="diag-inp-sub">—</p>
+              </footer>
+            </article>
+
+            <article class="diag-card" id="diag-card-a" data-reveal>
+              <header class="diag-card-head mono">
+                <span id="diag-a-head">02 / MODEL A</span>
+                <span id="diag-a-f1">F1 —</span>
+              </header>
+              <div class="diag-frame">
+                <img id="diag-a-img" class="scan-img smooth" src="" alt="Model A Grad-CAM attention overlay" width="256" height="256">
+              </div>
+              <footer class="diag-card-foot" id="diag-a-foot">
+                <p class="diag-pred" id="diag-a-pred">—</p>
+                <p class="diag-sub mono" id="diag-a-sub">—</p>
+              </footer>
+            </article>
+
+            <article class="diag-card" id="diag-card-b" data-reveal>
+              <header class="diag-card-head mono">
+                <span id="diag-b-head">03 / MODEL B</span>
+                <span id="diag-b-f1">F1 —</span>
+              </header>
+              <div class="diag-frame">
+                <img id="diag-b-img" class="scan-img smooth" src="" alt="Model B Grad-CAM attention overlay" width="256" height="256">
+              </div>
+              <footer class="diag-card-foot" id="diag-b-foot">
+                <p class="diag-pred" id="diag-b-pred">—</p>
+                <p class="diag-sub mono" id="diag-b-sub">—</p>
+              </footer>
+            </article>
+          </div>
+
+          <!-- Probability Comparison Chart -->
+          <div class="figure-card" data-reveal>
+            <div class="figure-head">
+              <h3 class="figure-title">Class Confidence Comparison (%)</h3>
+              <span class="mono figure-note" id="diag-source-note">Live CPU ResNet-18 inference</span>
+            </div>
+            <div class="chart-box chart-prob" id="chart-prob"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: 11-DATASET BENCHMARKS, FID PARADOX & SELECTION MATRIX -->
+    <section class="page-section" id="benchmarks" aria-labelledby="benchmarks-heading">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="section-index mono">04 / QUANTITATIVE EVALUATION | 11 DATASETS × 10 CONDITIONS</p>
+            <h2 id="benchmarks-heading">Benchmark, FID Quality &amp; Selection Matrix</h2>
+          </div>
+        </div>
+
+        <!-- 4 Hairline-Divided KPI Cells (Dynamically Populated Across B0–E14) -->
+        <dl class="kpi-strip" id="kpi-strip">
+          <div class="kpi-cell" data-reveal>
+            <dt class="mono" id="kpi-f1-label">#1 Avg Macro-F1 (E12)</dt>
+            <dd class="kpi-num mono" id="kpi-f1">—</dd>
+            <dd class="kpi-delta mono" id="kpi-f1-sub">—</dd>
+          </div>
+          <div class="kpi-cell" data-reveal>
+            <dt class="mono" id="kpi-min-label">Peak Syn Gain vs Control</dt>
+            <dd class="kpi-num mono" id="kpi-min">—</dd>
+            <dd class="kpi-delta mono" id="kpi-min-sub">—</dd>
+          </div>
+          <div class="kpi-cell" data-reveal>
+            <dt class="mono" id="kpi-auroc-label">#1 Avg AUROC (E12)</dt>
+            <dd class="kpi-num mono" id="kpi-auroc">—</dd>
+            <dd class="kpi-delta mono" id="kpi-auroc-sub">—</dd>
+          </div>
+          <div class="kpi-cell" data-reveal>
+            <dt class="mono" id="kpi-fid-label">G4 cDDPM Avg FID ↓</dt>
+            <dd class="kpi-num mono" id="kpi-fid">—</dd>
+            <dd class="kpi-delta mono" id="kpi-fid-sub">—</dd>
+          </div>
+        </dl>
+
+        <!-- Two Journal-Style Figures Side by Side -->
+        <div class="charts-two-col">
+          <article class="figure-card figure-card-delta" data-reveal>
+            <div class="figure-head">
+              <div>
+                <h3 class="figure-title">Macro-F1 Delta Across 11 Datasets (pp)</h3>
+                <p class="figure-sub mono">Baseline: B0 = 0.00 pp | Delta = Method − B0</p>
+              </div>
+              <div class="delta-head-controls">
+                <div class="seg-group" role="group" aria-label="Delta display format" id="delta-view-group">
+                  <button type="button" class="seg-btn" data-dview="table" aria-pressed="true">Table</button>
+                  <button type="button" class="seg-btn" data-dview="chart" aria-pressed="false">Chart</button>
+                </div>
+                <div class="cdrop cdrop-compact" id="delta-method-select" data-mono="true" data-align="right" data-aria-label="Method compared to B0" hidden></div>
+              </div>
+            </div>
+            <div class="delta-table-wrap" id="delta-table-wrap" tabindex="0" role="region" aria-label="Macro-F1 Delta Across 11 Datasets relative to B0 baseline">
+              <table class="delta-table mono" id="delta-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Dataset</th>
+                    <th scope="col" class="num-col ref-col">B0</th>
+                    <th scope="col" class="num-col">B1</th>
+                    <th scope="col" class="num-col">B2</th>
+                    <th scope="col" class="num-col">G1</th>
+                    <th scope="col" class="num-col">G2</th>
+                    <th scope="col" class="num-col">V1</th>
+                    <th scope="col" class="num-col">V5</th>
+                    <th scope="col" class="num-col">G4</th>
+                    <th scope="col" class="num-col">E12</th>
+                    <th scope="col" class="num-col">E14</th>
+                  </tr>
+                </thead>
+                <tbody id="delta-table-body"></tbody>
+              </table>
+            </div>
+            <div class="chart-box chart-delta-box" id="chart-delta" hidden></div>
+          </article>
+
+          <article class="figure-card" data-reveal>
+            <div class="figure-head">
+              <div>
+                <h3 class="figure-title">Perceptual FID ↓ vs. Clinical Utility ↑</h3>
+                <p class="figure-sub mono" id="fid-scatter-counts">Loading FID coverage…</p>
+              </div>
+              <div class="delta-head-controls">
+                <div class="seg-group" role="group" aria-label="FID display format" id="fid-view-group">
+                  <button type="button" class="seg-btn" data-fview="chart" aria-pressed="true">Chart</button>
+                  <button type="button" class="seg-btn" data-fview="table" aria-pressed="false">Table</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart-box chart-fid-box" id="chart-fid-scatter"></div>
+            <div class="delta-table-wrap" id="fid-table-wrap" tabindex="0" role="region" aria-label="Minority-pool FID across 11 datasets" hidden>
+              <table class="delta-table mono" id="fid-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Dataset</th>
+                    <th scope="col" class="num-col">G2 ↓</th>
+                    <th scope="col" class="num-col">G3_v1 ↓</th>
+                    <th scope="col" class="num-col">G3_v5 ↓</th>
+                    <th scope="col" class="num-col">G4 ↓</th>
+                  </tr>
+                </thead>
+                <tbody id="fid-table-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <!-- Secondary Collapsible Full 11-Dataset Grouped Comparison -->
+        <details class="editorial-disclosure" data-reveal>
+          <summary class="mono">Expanded Figure — 11-Dataset Grouped Metric Comparison</summary>
+          <div class="disclosure-body">
+            <div class="expanded-controls">
+              <span class="ctrl-label mono" id="lbl-bench-metric">METRIC</span>
+              <div class="cdrop cdrop-metric" id="bench-metric-select" data-labelledby="lbl-bench-metric"></div>
+            </div>
+            <div class="chart-box" id="chart-all11"></div>
+          </div>
+        </details>
+
+        <!-- Empirical Selection Matrix (Accessible Responsive Table) -->
+        <div class="matrix-block" data-reveal>
+          <h3 class="matrix-heading" id="matrix-caption">Empirical Model Selection Matrix</h3>
+          <div tabindex="0" role="region" aria-labelledby="matrix-caption" class="table-wrapper">
+            <table class="editorial-table">
+              <thead>
+                <tr>
+                  <th scope="col">Data Regime</th>
+                  <th scope="col">Recommended Model</th>
+                  <th scope="col">Verified Performance (3-Seed Mean)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">High-Gain Synthesis (Derma 59:1, OCT)</th>
+                  <td class="mono model-cell">E14 (Flow + Adv)</td>
+                  <td class="mono">OCT 0.8308 (+4.90 pp vs B2) | Derma 0.5792 (+4.06 pp vs B2)</td>
+                </tr>
+                <tr>
+                  <th scope="row">Top Mean &amp; Stability (Tissue, Blood)</th>
+                  <td class="mono model-cell">E12 (Flow Matching)</td>
+                  <td class="mono">11-DS Mean 0.7588 (#1) | AUROC 0.9463 | Blood 0.9841 · Tissue 0.5250</td>
+                </tr>
+                <tr>
+                  <th scope="row">Tiny Pool / Low-FID Coverage (Breast, OrganC)</th>
+                  <td class="mono model-cell">G4 (cDDPM) / G1</td>
+                  <td class="mono">Breast G4 0.8426 (+2.66 pp vs B0) | Avg FID 48.9 (#1) | OrganC G1 0.9161</td>
+                </tr>
+                <tr>
+                  <th scope="row">Resampling &amp; Cost-Sensitive (Path, Retina)</th>
+                  <td class="mono model-cell">B2 (ROS) / B1 (Wt)</td>
+                  <td class="mono">Path B2 0.8789 (#1 vs E12 0.8765) | Retina B1 0.3670 (+1.15 pp vs B0)</td>
+                </tr>
+                <tr>
+                  <th scope="row">Near-Ceiling Modalities (OrganA, OrganS, Pneumonia)</th>
+                  <td class="mono model-cell">B0 (Real-Only)</td>
+                  <td class="mono">OrganA 0.9427 · OrganS 0.7634 · Pneumonia 0.8845 (#1 overall)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong class="brand-name">MedAugment Studio</strong>
+        <p class="footer-meta mono">
+          Locked Split SHA-256: 6deae6d6 | ResNet-18 64×64 (3,000 steps) | Canonical pytorch-fid Inception-v3
+        </p>
+      </div>
+      <p class="footer-disclaimer mono">
+        Academic research demonstration only; not intended for standalone clinical diagnosis.
+      </p>
+    </div>
+  </footer>
+
+  <!-- NATIVE ACCESSIBLE DIALOG: CLINICAL NOTES & PROTOCOL -->
+  <dialog id="info-dialog" class="editorial-dialog" closedby="any" aria-labelledby="info-dialog-title">
+    <div class="dialog-head">
+      <h1 id="info-dialog-title">Clinical Profile</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-ghost btn-sm" aria-label="Close dialog">Close</button>
+      </form>
+    </div>
+    <div class="dialog-body" id="info-dialog-body"></div>
+  </dialog>
+
+  <!-- NATIVE ACCESSIBLE DIALOG: BATCH CSV SCREENING -->
+  <dialog id="batch-dialog" class="editorial-dialog dialog-wide" closedby="any" aria-labelledby="batch-dialog-title">
+    <div class="dialog-head">
+      <h1 id="batch-dialog-title">Batch Medical Scan Screening</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-ghost btn-sm" aria-label="Close batch dialog">Close</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <div class="batch-controls">
+        <div class="control-group">
+          <span class="ctrl-label mono" id="lbl-batch-clf">CLASSIFIER</span>
+          <div class="cdrop cdrop-clf" id="batch-clf-select" data-mono="true" data-labelledby="lbl-batch-clf"></div>
+        </div>
+        <label class="btn btn-primary btn-sm file-btn">
+          <span>Select Images (.png / .jpg)</span>
+          <input type="file" id="batch-files-input" accept=".png,.jpg,.jpeg" multiple hidden>
+        </label>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-batch-csv" hidden>Download CSV</button>
+      </div>
+      <p class="mono batch-status" id="batch-status">Upload one or more scans for fast CPU ResNet-18 triage.</p>
+      <div class="table-wrapper" tabindex="0" role="region" aria-label="Batch prediction results" id="batch-results-wrap" hidden>
+        <table class="editorial-table">
+          <thead>
+            <tr>
+              <th scope="col">File</th>
+              <th scope="col">Predicted Class</th>
+              <th scope="col">Confidence</th>
+              <th scope="col">Model</th>
+            </tr>
+          </thead>
+          <tbody id="batch-results-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </dialog>
+  <!-- CUSTOM FLOATING HTML TOOLTIP FOR ALL CHARTS & DELTA CELLS -->
+  <div id="chart-tooltip" class="chart-tooltip" role="tooltip" hidden></div>
+</body>
+</html>

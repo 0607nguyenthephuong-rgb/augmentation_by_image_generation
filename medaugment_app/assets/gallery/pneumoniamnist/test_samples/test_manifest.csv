@@ -1,0 +1,16 @@
+filename,test_index,true_label,is_minority,b0_pred,b0_conf,b0_true_prob,g3v5_pred,g3v5_conf,g3v5_true_prob,is_g3v5_win
+test_000_cls0.png,133,0,True,1,0.9762,0.0238,0,0.758,0.758,True
+test_001_cls0.png,293,0,True,1,0.9971,0.0029,0,0.6421,0.6421,True
+test_002_cls0.png,28,0,True,1,0.757,0.243,0,0.8732,0.8732,True
+test_003_cls0.png,123,0,True,1,0.8556,0.1444,0,0.7118,0.7118,True
+test_004_cls0.png,621,0,True,1,0.589,0.411,0,0.902,0.902,True
+test_005_cls0.png,114,0,True,1,0.5499,0.4501,0,0.8818,0.8818,True
+test_006_cls0.png,273,0,True,1,0.6508,0.3492,0,0.7716,0.7716,True
+test_007_cls0.png,109,0,True,1,0.8657,0.1343,0,0.5221,0.5221,True
+test_008_cls0.png,377,0,True,1,0.7208,0.2792,0,0.5853,0.5853,True
+test_009_cls0.png,147,0,True,1,0.585,0.415,0,0.6467,0.6467,True
+test_010_cls0.png,231,0,True,1,0.5952,0.4048,0,0.5299,0.5299,True
+test_011_cls0.png,396,0,True,0,1.0,1.0,0,1.0,1.0,False
+test_012_cls0.png,511,0,True,0,1.0,1.0,0,0.9999,0.9999,False
+test_013_cls1.png,10,1,False,1,1.0,1.0,1,1.0,1.0,False
+test_014_cls1.png,45,1,False,1,1.0,1.0,1,1.0,1.0,False

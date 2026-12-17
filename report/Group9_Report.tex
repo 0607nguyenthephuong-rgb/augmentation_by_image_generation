@@ -1,0 +1,839 @@
+% Group 9 Academic Report.
+% Set Group9_Report.tex as the main document and use pdfLaTeX. Keep the four PNG files beside this source:
+% dermaE12.png, retinaE12.png, dermaE14.png, retinaE14.png. No BibTeX run is needed.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=22mm,top=23mm,bottom=23mm,headheight=15pt,headsep=7mm,footskip=11mm]{geometry}
+% This project targets pdfLaTeX. The author names use the Vietnamese
+% glyphs provided by the standard Latin Modern font distribution.
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\font\vietauthor=t5-lmr10 at 10.95pt
+\newcommand{\vietglyph}[1]{{\vietauthor\char#1\relax}}
+\DeclareUnicodeCharacter{1EC5}{\vietglyph{185}}
+\DeclareUnicodeCharacter{1EBF}{\vietglyph{184}}
+\DeclareUnicodeCharacter{1EC1}{\vietglyph{183}}
+\DeclareUnicodeCharacter{01B0}{\vietglyph{247}}
+\DeclareUnicodeCharacter{01A1}{\vietglyph{236}}
+\DeclareUnicodeCharacter{0103}{\vietglyph{171}}
+
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx,fancyhdr,titlesec,caption}
+\usepackage{float,xcolor,enumitem}
+\usepackage[section]{placeins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hidelinks]{hyperref}
+
+% Monochrome Academic Palette (Black, White, Neutral Grayscale)
+\hypersetup{
+  hidelinks,
+  pdftitle={Synthetic Medical Image Augmentation for Imbalanced Medical Image Classification: A Comparative Study of GANs, Diffusion Models, and Flow Matching},
+  pdfauthor={Group 9}
+}
+
+% Classical Academic Body Typography (Monochrome IntroDS / Journal Style)
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2.5pt plus 1pt}
+\linespread{1.025}
+\emergencystretch=1.6em
+\setcounter{tocdepth}{1}
+\setlength{\intextsep}{11pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist[itemize]{leftmargin=1.4em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=2pt,topsep=3pt,parsep=0pt}
+
+% Running Headers & Footers (Monochrome)
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Group 9 \textperiodcentered\ MedMNIST+ Augmentation Report}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Classical Monochrome Numbered Section Hierarchy
+\titleformat{\section}
+  {\normalfont\Large\bfseries}
+  {\thesection.}{0.55em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries}
+  {\thesubsection}{0.55em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsubsection}{0.5em}{}
+
+\titlespacing*{\section}{0pt}{15pt plus 3pt minus 2pt}{6pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 1pt}{4pt plus 1pt}
+\titlespacing*{\subsubsection}{0pt}{8pt plus 1pt}{3pt}
+
+% Numbered Table & Figure Captions (Monochrome)
+\captionsetup{
+  font=small,
+  labelfont=bf,
+  labelsep=period,
+  justification=justified,
+  singlelinecheck=true,
+  skip=4pt
+}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
+
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\best}[1]{{\bfseries #1}}
+\newcommand{\subhead}[1]{\par\medskip\noindent{\bfseries #1}\par\nobreak\smallskip}
+\newcommand{\tabnote}[1]{\par\vspace{3pt}\noindent\parbox{\linewidth}{\footnotesize\raggedright\textit{Note.} #1}}
+\newcommand{\repo}{https://github.com/0607nguyenthephuong-rgb/augmentation_by_image_generation}
+\newcommand{\commit}{13a12e6019046deaed3cbf85306ab05266af7c23}
+\newcommand{\src}[2]{\href{\repo/blob/\commit/#1}{#2}}
+\newcommand{\tabtop}{\toprule Dataset & B0 & B1 & B2 & G1 & G2 & G3 & V5 & G4 & E12 & E14\\\midrule}
+\newcommand{\matrixstart}{\begingroup\centering\fontsize{8.4}{10.2}\selectfont\setlength{\tabcolsep}{2.6pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l*{10}{r}@{}}\tabtop}
+\newcommand{\matrixend}{\bottomrule\end{tabular*}\par\endgroup}
+
+% Preserved Image Preview Macros (Four PNGs beside .tex)
+\newcommand{\realstrip}[1]{\includegraphics[trim=57bp 100bp 5bp 35bp,clip,width=.422\linewidth]{#1}}
+\newcommand{\synstrip}[1]{\includegraphics[trim=57bp 5bp 5bp 129bp,clip,width=.422\linewidth]{#1}}
+
+\definecolor{navy}{HTML}{12283E}
+\definecolor{teal}{HTML}{0F5C56}
+\definecolor{rust}{HTML}{A23B26}
+\definecolor{mist}{HTML}{F2F7F7}
+\definecolor{muted}{HTML}{4B5E6B}
+\definecolor{linegray}{HTML}{CBD5DD}
+
+\tikzset{
+  box/.style={draw=teal!45,fill=mist,rounded corners=2pt,minimum height=10.5mm,align=center,text=navy,font=\footnotesize\sffamily,inner sep=4pt},
+  arr/.style={-{Stealth[length=1.8mm]},draw=teal,line width=0.75pt}
+}
+
+\begin{document}
+
+% ==============================================================================
+% PAGE 1: DEDICATED COVER PAGE (TITLE & GROUP MEMBERS)
+% ==============================================================================
+\thispagestyle{empty}
+\begingroup
+  \centering
+  {\small\scshape Group 9 \textperiodcentered\ Technical Report \textperiodcentered\ Topic \#30 (MedMNIST+ 64$\times$64)\par}
+  \vspace{3.5mm}
+  \rule{\linewidth}{0.9pt}\par
+  \vspace*{\fill}
+
+  {\LARGE\bfseries
+    Synthetic Medical Image Augmentation for Imbalanced Medical Image Classification\\[6pt]
+    \Large\mdseries A Comparative Study of GANs, Diffusion Models, and Flow Matching\par}
+  \vspace{6mm}
+  \rule{0.32\linewidth}{0.5pt}\par
+
+  \vspace{16mm}
+  {\normalsize\bfseries Group 9 Members}\par
+  \vspace{4mm}
+  \begingroup
+    \renewcommand{\arraystretch}{1.28}
+    \normalsize
+    \begin{tabular*}{0.78\linewidth}{@{\extracolsep{\fill}}clr@{}}
+      \toprule
+      \# & Full Name & Student ID (MSSV) \\
+      \midrule
+      1 & Nguyễn Thế Phương & \texttt{202416735} \\
+      2 & Lê Thế Quyền      & \texttt{202416743} \\
+      3 & Nguyễn Văn Quyết  & \texttt{202416744} \\
+      4 & Nguyễn Huy Quang  & \texttt{202416740} \\
+      \bottomrule
+    \end{tabular*}\par
+  \endgroup
+
+  \vspace*{\fill}
+  \vspace*{8mm}
+  \rule{\linewidth}{0.4pt}\par
+  \vspace{3mm}
+  {\footnotesize MedMNIST+ v3.0.2 (64$\times$64) \quad\textperiodcentered\quad Single-Label Classification Study \quad\textperiodcentered\quad Real-Split Evaluation\par}
+\endgroup
+\clearpage
+
+% ==============================================================================
+% PAGE 2: ABSTRACT & TABLE OF CONTENTS
+% ==============================================================================
+\begin{center}
+  \begin{minipage}{0.94\linewidth}
+    \small
+
+    \noindent\textbf{Abstract.}
+    Does generating minority-class images improve classification beyond repeating the available examples? We compared seven generative methods with ordinary training, class weighting and random oversampling on eleven single-label MedMNIST+ datasets at $64\times64$ resolution. We used test macro-F1 as the primary outcome and gave each dataset equal weight.
+
+    \vspace{4pt}
+    \hspace*{1.2em}Pixel-space flow matching (E12) achieved the highest mean macro-F1 (0.7602), followed by flow matching with adversarial and class supervision (E14, 0.7548) and random oversampling (B2, 0.7528). E12 exceeded B2 on seven datasets. Its mean advantage fell from 0.74 to 0.18 percentage points when OCTMNIST was omitted. E14 achieved the highest score on BloodMNIST, DermaMNIST and OCTMNIST, exceeding the strongest real-data control by 0.36, 1.48 and 7.33 points, respectively.
+
+    \vspace{4pt}
+    \hspace*{1.2em}A generative method led on six datasets and a real-data control led on five. The available records do not establish common training budgets, class quotas or paired seeds for every comparison. The largest gain, on OCTMNIST, merits replication under matched conditions. For the other tasks, the results support retaining all three real-data controls when selecting an augmentation policy.
+
+    \vspace{5pt}
+    \noindent\textbf{Keywords.} Class imbalance, synthetic images, conditional generation, macro-F1, MedMNIST+.
+  \end{minipage}
+\end{center}
+\vspace{3mm}
+\noindent\rule{\linewidth}{0.4pt}\par
+\vspace{3mm}
+\begingroup
+  \renewcommand{\contentsname}{\normalsize\bfseries Contents}
+  \setlength{\parskip}{0pt}
+  \small
+  \makeatletter
+  \renewcommand*\l@section{\vskip 3pt\@dottedtocline{1}{0pt}{2em}}
+  \makeatother
+  \tableofcontents
+\endgroup
+
+\clearpage
+
+\section{Study Design and Datasets}
+\subsection{Research Question}
+Random oversampling increases the number of times a classifier sees a rare class. Synthesis can also change the range of appearances it sees. To separate these effects, we compare each generative method with random oversampling (B2), then ask whether it also exceeds ordinary training (B0) and loss weighting (B1). These comparisons measure the added value of synthetic content only when class counts and training conditions match.
+\subsection{Scope and Class Support}
+The project uses MedMNIST+ version 3.0.2 \cite{med}. We excluded ChestMNIST and its 12,000 selected training examples because its 14 labels may co-occur. The remaining eleven datasets have one label per image. We treat the five ordered RetinaMNIST grades as separate classes. Macro-F1 therefore gives no extra penalty for errors spanning several grades.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Official and selected splits across all eleven single-label MedMNIST+ datasets. $C$ is the channel count and $K$ the class count. Range gives the smallest and largest selected training classes, and IR is the largest count divided by the smallest.}
+  \label{tab:splits}
+  \small\setlength{\tabcolsep}{4pt}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+    \toprule Dataset & $C$ & $K$ & Full train & Selected & Val. & Test & Range & IR\\\midrule
+    BloodMNIST & 3 & 8 & 11,959 & 6,000 & 1,712 & 3,421 & 426--1,169 & 2.74 \\
+    BreastMNIST & 1 & 2 & 546 & 546 & 78 & 156 & 147--399 & 2.71 \\
+    DermaMNIST & 3 & 7 & 7,007 & 7,007 & 1,003 & 2,005 & 80--4,693 & 58.66 \\
+    OCTMNIST & 1 & 4 & 97,477 & 6,000 & 10,832 & 1,000 & 477--2,833 & 5.94 \\
+    OrganAMNIST & 1 & 11 & 34,561 & 6,000 & 6,491 & 17,778 & 236--1,070 & 4.53 \\
+    OrganCMNIST & 1 & 11 & 12,975 & 6,000 & 2,392 & 8,216 & 275--1,381 & 5.02 \\
+    OrganSMNIST & 1 & 11 & 13,932 & 6,000 & 2,452 & 8,827 & 264--1,492 & 5.65 \\
+    PathMNIST & 3 & 9 & 89,996 & 6,000 & 10,004 & 7,180 & 526--859 & 1.63 \\
+    PneumoniaMNIST & 1 & 2 & 4,708 & 4,708 & 524 & 624 & 1,214--3,494 & 2.88 \\
+    RetinaMNIST & 3 & 5 & 1,080 & 1,080 & 120 & 400 & 66--486 & 7.36 \\
+    TissueMNIST & 1 & 8 & 165,466 & 6,000 & 23,640 & 47,280 & 213--1,925 & 9.04 \\
+    \midrule Total & & & 439,707 & 55,341 & 59,248 & 96,887 & &\\
+    \bottomrule
+  \end{tabular*}
+  \tabnote{Sources include \src{artifacts/dataset_inventory.csv}{dataset inventory}, \src{artifacts/class_counts.csv}{class counts} and \src{artifacts/project_config.json}{project configuration}. Counts are images, with no assumption of distinct patients.}
+\end{table}
+
+Seven tasks use a 6,000-image training cap. Breast, Derma, Pneumonia and Retina retain their full training splits. We omit the suffix MNIST in the following tables. Derma has the largest imbalance ratio, whereas Retina has the smallest individual class. Relative imbalance and absolute scarcity describe different challenges.
+
+\subsection{Data Preparation and Split Integrity}
+The loader checks each archive's digest, split sizes, pixel type, image dimensions and labels. A manifest records the original index, label and selection status within each dataset and split. The loader checks selected indices against the training mask. Normalization statistics use only selected real training images.
+
+Real and resampled images retain their original indices. Generated images use index $-1$ and a source flag. The synthetic manifest records the file path, dataset, model, label, generation seeds and split digest. These fields allow an audit of the training pool when run records are available.
+
+\section{Problem Formulation}
+% ==============================================================================
+\subsection{Input, Output and Empirical Risk}
+Let $\mathcal D_r=\{(x_i,y_i)\}_{i=1}^{N}$ be the selected training set with $x_i\in\{0,\ldots,255\}^{64\times64\times C}$ and $y_i\in\{0,\ldots,K-1\}$. A classifier with logits $f_\theta$ returns probabilities $p_\theta(k\mid x)=\mathrm{softmax}(f_\theta(x))_k$ and predicts $\hat y=\arg\max_k p_\theta(k\mid x)$. Write $n_k$ for the number of training images in class $k$. Ordinary cross-entropy weights each class by its empirical frequency,
+\begin{equation}
+  \mathcal L_{\rm CE}=-\frac{1}{N}\sum_i\log p_\theta(y_i\mid x_i)
+  =\sum_{k=0}^{K-1}\frac{n_k}{N}\,\overline{\ell}_k ,
+  \qquad \mathrm{IR}=\frac{\max_k n_k}{\min_k n_k}.
+\end{equation}
+Here $\overline{\ell}_k$ is the mean loss within class $k$. On Derma, melanocytic nevi account for 4,693 of 7,007 selected images (67.0\%), while dermatofibroma accounts for 80 (1.1\%). At equal mean losses the former contributes about 59 times as much to the objective.
+
+\subsection{Separating Frequency from New Information}
+Adding $r_k$ repeat draws and $g_k$ generated images gives $n'_k=n_k+r_k+g_k$. Replacing each repeat with a generated image holds the class frequency fixed. Figure~\ref{fig:pipeline} shows how this comparison fits into the evaluation.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \node[box,text width=2.9cm] (tr) at (0,0){Selected real\\training images};
+    \node[box,text width=3.9cm] (ctrl) at (4.9,1.20){Real pool\\ordinary or weighted loss};
+    \node[box,text width=3.9cm] (ros) at (4.9,0){Real pool plus\\resampled images};
+    \node[box,text width=3.9cm] (gen) at (4.9,-1.20){Real pool plus synthesis\\and any planned ROS};
+    \node[box,text width=3.2cm] (net) at (10.0,0){Separate ResNet-18\\for each condition};
+    \node[box,text width=3.2cm] (val) at (10.0,-2.60){Select checkpoint\\on real validation};
+    \node[box,text width=3.9cm] (test) at (4.9,-2.60){Evaluate once on\\the real test split};
+    \foreach \n in {ctrl,ros,gen}{
+      \draw[arr] (tr.east) -- ++(.47,0) |- (\n.west);
+      \draw[arr] (\n.east) -- ++(.52,0) |- (net.west);
+    }
+    \draw[arr] (net)--(val);
+    \draw[arr] (val)--(test);
+  \end{tikzpicture}
+  \caption{Intended comparison within one dataset and seed. ROS denotes random oversampling. Validation selects a checkpoint separately for each classifier.}
+  \label{fig:pipeline}
+\end{figure}
+
+\subsection{Experimental Conditions}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Ten scored conditions and one additional implementation. V5 denotes \texttt{G3\_v5}.}
+  \label{tab:conditions}
+  \small
+  \begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Code & Interpretation & Evidence and scope\\\midrule
+    B0, B1, B2 & Real-data controls & B0 uses ordinary training, B1 weights the loss and B2 oversamples the training set.\\
+    G1 & Conditional GAN & The presentation identifies G1. Its training code is absent from the cited revision.\\
+    G2 & Conditional DCGAN & Quyet's cDCGAN (seed 42 across 11 datasets; CSV keys carry the \texttt{\_G3\_seed42} compatibility suffix).\\
+    G3 & Historical ACGAN & The presentation distinguishes this condition from V5.\\
+    V5 & ReACGAN V5 & The ACGAN code reports \texttt{G3\_v5}.\\
+    G4 & Conditional DDPM & Notebook 04--05 and the CDDPM backend use G4.\\
+    E12, E14 & Pixel flow matching & E14 adds adversarial and auxiliary class losses.\\
+    E9 & Latent flow matching & Implemented in \texttt{medaug/generators/flow.py}; no separate test row.\\
+    \bottomrule
+  \end{tabularx}
+  \tabnote{For G2, only the dataset suffix \texttt{\_G3\_seed42} was stripped for alignment; metric values were preserved.}
+\end{table}
+
+\section{Real-Data Controls and Augmentation Quotas}
+% ==============================================================================
+\subsection{Three Comparisons Using Only Real Images}
+\textbf{B0 (E0)} uses ordinary cross-entropy on the selected real pool. \textbf{B1} keeps that pool and assigns $w_k=N/(K\max(n_k,1))$. For a minibatch $\mathcal B$ the weighted mean is
+\begin{equation}
+  \mathcal L_{\rm B1}=-\frac{\sum_{i\in\mathcal B}w_{y_i}\log p_\theta(y_i\mid x_i)}
+  {\sum_{i\in\mathcal B}w_{y_i}}.
+\end{equation}
+This gives equal total nominal weight to each represented class over the full dataset. \textbf{B2} samples with replacement within each class using its total addition quota, then trains with ordinary cross-entropy. The same image can occur repeatedly and receive different random transformations. Repetition introduces no new independent observation.
+
+\subsection{Two Quota Policies}
+The \texttt{project} policy leaves the largest classes unchanged. For each other class, it adds $\min(\lfloor n_k/2\rfloor,\max(0,800-n_k))$ by default. Pneumonia omits the cap. Classes with fewer than 100 images use ROS, while other eligible classes use synthesis. Real images above the cap remain in the pool. The \texttt{group05} protocol reads fixed class quotas from the shared plan. It assigns the entire quota to synthesis for a generator and to resampling for B2.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Planned additions per condition. The last column gives the group05 training pool size. The counts describe the configured plans.}
+  \label{tab:quotas}
+  \small\setlength{\tabcolsep}{4pt}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+    \toprule & & \multicolumn{3}{c}{Project additions} & \multicolumn{2}{c}{Group05}\\
+    \cmidrule(lr){3-5}\cmidrule(l){6-7}
+    Dataset & Real & Generated & ROS & Total & Additions & Pool\\\midrule
+    Blood & 6,000 & 932 & 0 & 932 & 1,392 & 7,392 \\
+    Breast & 546 & 73 & 0 & 73 & 126 & 672 \\
+    Derma & 7,007 & 345 & 89 & 434 & 814 & 7,821 \\
+    OCT & 6,000 & 409 & 0 & 409 & 2,056 & 8,056 \\
+    OrganA & 6,000 & 1,468 & 0 & 1,468 & 1,876 & 7,876 \\
+    OrganC & 6,000 & 1,992 & 0 & 1,992 & 2,563 & 8,563 \\
+    OrganS & 6,000 & 1,616 & 0 & 1,616 & 2,821 & 8,821 \\
+    Path & 6,000 & 1,260 & 0 & 1,260 & 564 & 6,564 \\
+    Pneumonia & 4,708 & 607 & 0 & 607 & 1,140 & 5,848 \\
+    Retina & 1,080 & 264 & 33 & 297 & 311 & 1,391 \\
+    Tissue & 6,000 & 840 & 0 & 840 & 2,299 & 8,299 \\
+    \midrule Total & 55,341 & 9,806 & 122 & 9,928 & 15,962 & 71,303\\\bottomrule
+  \end{tabular*}
+  \tabnote{Computed from \src{medaug/planning.py}{planning.py}, \src{medaug/config.py}{config.py} and the \src{artifacts/augmentation_plan.csv}{shared plan}. The same quotas appear in \texttt{medaug/group\_plan.csv}.}
+\end{table}
+
+\subsection{Minority Exposure on DermaMNIST}
+The group05 plan adds 456, 160 and 198 images to classes 0, 3 and 6. The project plan instead adds 114 generated images to class 0, resamples 40 and 49 images for classes 3 and 6, and generates 179, 31 and 21 images for classes 1, 2 and 4.
+
+Under group05, dermatofibroma rises from 80 of 7,007 images to 240 of 7,821. Its expected share of a uniform batch increases from 1.14\% to 3.07\%. B2 and a quota-matched generator give the same exposure. Only the generator can add new appearances.
+
+\section{Generative Models}
+% ==============================================================================
+\subsection{Conditional GAN (G1)}
+A conditional generative adversarial network (cGAN) maps a noise vector $z$ and a requested label $y$ to $G(z,y)$. The discriminator judges an image together with its condition. The canonical objective \cite{cgan} is
+\begin{equation}
+  \min_G\max_D\ \mathbb E_{x,y}\log D(x,y)
+  +\mathbb E_{z,y}\log\!\left[1-D(G(z,y),y)\right].
+\end{equation}
+Conditioning makes it possible to request a specific minority class. The project presentation assigns G1 to cGAN. The source snapshot lacks a dedicated G1 training backend, so its historical layers, loss variant and stopping rule remain unknown.
+
+\subsection{Conditional Deep Convolutional GAN (G2 / cDCGAN)}
+The convolutional implementation \cite{dcgan} concatenates 100 noise coordinates and a learned 32-dimensional label embedding. A transposed convolution produces $4\times4$ features. Nearest-neighbor upsampling and convolution expand them to $64\times64$, ending in a hyperbolic tangent. A spectrally normalized convolutional discriminator with dropout 0.1 computes a single projection logit,
+\begin{equation}
+  s(x,y)=w^\top h(x)+b+e_y^\top h(x).
+\end{equation}
+The class embedding $e_y$ changes the real/fake score directly. Binary cross-entropy uses a real target of 0.9. A mode-seeking penalty with weight 0.25 rewards output differences for distinct noise inputs at fixed label \cite{ms}. Sampling uses an exponential moving average (EMA) of the weights. The completed eleven-dataset evaluation (seed 42) supplies the G2 benchmark row and synthetic image pools.
+
+\subsection{Auxiliary Classifier GAN (G3)}
+Canonical ACGAN \cite{acgan} gives the discriminator a source head and a class head. The source objective rewards correct real/fake decisions. The class objective rewards correct labels on real and generated images. The generator seeks both a real source prediction and a high probability for the requested class. G3 is the historical ACGAN condition. Its precise architecture and objective weights are unavailable. At the cited revision, the command-line alias \texttt{G3} resolves to the V5 backend, so it cannot reconstruct the historical G3 experiment.
+
+\subsection{Denoising Diffusion Probabilistic Model (G4)}
+A DDPM learns to reverse gradual Gaussian corruption \cite{ddpm}. With $\bar\alpha_t$ the cumulative signal retention and $\epsilon\sim\mathcal N(0,I)$, the conditional noise-prediction formulation is
+\begin{equation}
+  x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\epsilon,\qquad
+  \mathcal L_\epsilon=\mathbb E\|\epsilon-\epsilon_\theta(x_t,t,y)\|_2^2 .
+\end{equation}
+G4 uses a residual U-Net with widths 32, 64, 128 and 256, skip connections, time and class embeddings, and low-resolution attention. Its squared-cosine schedule spans 1,000 steps. Ancestral sampling iteratively denoises Gaussian inputs using EMA weights.
+
+% ==============================================================================
+
+\subsection{Interpreting Model Comparisons}
+G1 and G3 enforce the class label through different discriminator objectives. G4 conditions a sequence of denoising steps. Differences in quotas or training schedules can also affect the downstream classifier. A direct comparison of these architectures requires matching both factors.
+
+\section{Limitations of Synthetic Data Augmentation}
+% ==============================================================================
+A synthetic label records the condition supplied to the generator. Its correctness depends on whether the resulting image retains class-defining structure. A classifier can exploit artifacts correlated with a label, and a generator trained on very few examples can reproduce familiar patterns. Neither a larger training pool nor high classifier confidence establishes that clinically meaningful variation has increased.
+
+\begin{figure}[htbp]
+  \centering
+  \begingroup\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.02}
+  \small
+  \begin{tabular}{@{}rcc@{}}
+    &\textbf{DermaMNIST, class 0}&\textbf{RetinaMNIST, grade 1}\\
+    \raisebox{3mm}{Real}&\realstrip{dermaE12.png}&\realstrip{retinaE12.png}\\
+    \raisebox{3mm}{E12}&\synstrip{dermaE12.png}&\synstrip{retinaE12.png}\\
+    \raisebox{3mm}{E14}&\synstrip{dermaE14.png}&\synstrip{retinaE14.png}
+  \end{tabular}\par\endgroup
+  \caption{Repository previews of six real training images and six samples per method for each condition. Original captions and repeated real rows are omitted. Columns do not indicate real-to-synthetic pairing. Sources are listed in Appendix~\ref{sec:trace}.}
+  \label{fig:previews}
+\end{figure}
+
+The retinal samples retain the circular field of view, but several generated examples show less distinct fine branching than the real examples. This observation motivates a review of vascular detail. Six examples per row cannot measure the prevalence of a defect or explain the test scores. The previews do not identify the corresponding classifier checkpoints.
+
+% ==============================================================================
+\section{ACGAN Mode Collapse and Its Impact}
+% ==============================================================================
+For a fixed class $k$, collapse occurs when widely separated noise inputs map to a narrow part of the class distribution. In the limiting case $G(z,k)\simeq x_k^\star$ for most $z$. The auxiliary classifier may still assign high confidence to $k$ if the prototype contains recognizable features. Class agreement and coverage within a class are therefore separate properties.
+
+Suppose a minority category has two distinct appearances. If generated images represent only one, adding them increases that appearance's share of the training loss. The classifier may then miss the other appearance, reducing recall, or respond to a shared artifact, lowering precision. These are plausible mechanisms. A low test macro-F1 cannot diagnose either mechanism, and the saved flow previews cannot establish collapse in G3.
+
+\subhead{What would constitute evidence?}
+A direct test would measure pairwise distances among generated images, distances to real nearest neighbors and the number of distinct real neighbors retrieved. A collapse investigation should compare equal-size samples across checkpoints and seeds against real-to-real distances within each class. Exact-duplicate rejection misses near copies. Pixel distances can reward noise, so class-specific feature coverage and blinded expert review would provide complementary evidence. No matched G3 and V5 diagnostic series accompanies the scores.
+
+\section{Motivation for Flow Matching and Condition Matching}
+% ==============================================================================
+\subsection{Learning a Conditional Velocity Field}
+Flow matching replaces the adversarial source objective with a regression target \cite{fm}. Draw Gaussian noise $z_0$, a real target $z_1$ of class $y$, and a time $t$ in $[0,1]$. The implemented straight path yields
+\begin{equation}
+  z_t=(1-t)z_0+t z_1,\qquad
+  \mathcal L_{\rm FM}=\mathbb E\left\|v_\theta(z_t,t,y)-(z_1-z_0)\right\|_2^2 .
+\end{equation}
+The training code cycles through randomly permuted classes, selects a real training example within each class, and samples a time in each of several equal intervals. At generation time it integrates $\dot z=v_\theta(z,t,y)$ from noise with 24 Heun steps. Each step averages the velocity at the current point and at a provisional endpoint. This gives 48 network evaluations per sampled batch. Direct regression removes the need for a discriminator in E9 and E12, while coverage still depends on the training data and fitted field.
+
+\subsection{Latent, Pixel and Hybrid Variants}
+\textbf{E9, latent flow.} A residual convolutional autoencoder maps images to a $16\times16\times16$ tensor. The autoencoder samples each image with weight proportional to $n_y^{-1/2}$ and minimizes reconstruction L1 loss. Validation selects the lowest class-averaged L1. A six-block, 96-channel residual network learns velocities on standardized latent tensors, conditioned on time, a fixed source token and the destination class. The decoder converts the final tensor to pixels. Reconstruction can lose details before flow training starts. No E9 score is reported.
+
+\textbf{E12, pixel flow.} Here $z_1$ contains pixels scaled to $[-1,1]$. A U-Net with widths 32, 64, 96 and 128 uses time and label embeddings to modulate residual blocks. Skip connections restore spatial features and four-head attention acts at the bottleneck. E12 eliminates the separate reconstruction stage.
+
+\textbf{E14, pixel flow with auxiliary supervision.} For $t\geq0.5$, the model estimates an endpoint $\hat x_1=\mathrm{clip}(z_t+(1-t)v_\theta,-1,1)$. A spectrally normalized image critic outputs patch scores and class logits. It learns class labels on real images. The velocity network receives both adversarial and class gradients through the estimated endpoint,
+\begin{equation}
+  \mathcal L_{\rm E14}=\mathcal L_{\rm FM}+
+  s(u)\left(0.05\,\mathcal L_{\rm adv}+0.05\,\mathcal L_{\rm cls}\right),
+  \quad s(u)=\mathrm{clip}\left(\frac{u-2000}{1000},0,1\right).
+\end{equation}
+The update index $u$ controls the warm-up. E14 reintroduces an adversarial component, so its stability and class coverage require separate evaluation.
+
+\subsection{Condition Matching as an Optional Acceptance Test}
+The project also checks agreement with the requested class in the real-only ResNet feature space. Let $h(x)$ be the unit-normalized penultimate feature, $\mu_j$ its mean for real training class $j$, and $d_j=\|h(x)-\mu_j\|_2$. The target criterion is
+\begin{equation}
+  d_k<\alpha_k\min_{j\ne k}d_j,\qquad 0<\alpha_k\leq 1.
+\end{equation}
+The default is \texttt{off}. With \texttt{audit}, failures are recorded and retained. With \texttt{strict}, failures are rejected and an unmet quota stops the run. Smaller $\alpha_k$ favors central examples and may exclude uncommon variants. The default threshold is 0.98. The result file identifies neither filter use nor an independent condition-matching experiment.
+
+\section{ACGAN V5 Architecture and Sampling}
+% ==============================================================================
+\subsection{Changes to Architecture and Training}
+The V5 implementation adapts ReACGAN \cite{reacgan}. It addresses two questions raised by the canonical ACGAN design. How can the discriminator encode relationships among classes, and how can sampling draw on several real minority examples? The code makes both changes together, limiting attribution of their individual effects.
+
+\begin{table}[H]
+  \centering
+  \caption{Canonical ACGAN versus the implemented V5 design. The reference describes the published architecture. Exact G3 run settings are unavailable.}
+  \label{tab:v5design}
+  \small
+  \begin{tabularx}{\linewidth}{@{}p{.17\linewidth}p{.25\linewidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule Component & Canonical ACGAN & Group 9 V5\\\midrule
+    Generator & Noise and class input & 100 noise coordinates and a 64-dimensional label embedding project to $512\times4\times4$. Four residual bilinear upsampling blocks use conditional batch normalization.\\
+    Discriminator & Source and class logits & Spectrally normalized residual downsampling, a source score, a 128-dimensional normalized embedding and learned class proxies.\\
+    Class objective & Auxiliary softmax classification & Data-to-data cross-entropy (D2D-CE) on real embeddings and proxy classification on generated embeddings.\\
+    Sampling & Draw noise for a requested class & Invert real images, interpolate neighboring codes, then rank and diversify candidates.\\\bottomrule
+  \end{tabularx}
+\end{table}
+
+With $s$ the source score, $x$ real and $\tilde x$ generated, the implemented losses are
+\begin{align}
+  \mathcal L_D &= \tfrac12\mathbb E\!\left[(1-s(x))_+ +(1+s(\tilde x))_+\right]+0.50\,\mathcal L_{\rm D2D},\\
+  \mathcal L_G &=-\mathbb E\,s(\tilde x)+0.40\,\mathcal L_{\rm proxy}+0.05\,\mathcal L_{\rm MS}.
+\end{align}
+For the discriminator, the positive proxy cosine is capped at 0.80 and scaled by temperature 0.25. Other class proxies and different-class examples supply negatives. The generator uses detached proxies and a mode-seeking term that penalizes small image differences relative to noise differences. Channel-aware differentiable augmentation uses probability 0.70. The training loop maintains EMA weights, but the inversion sampler uses the raw generator.
+
+\subsection{Latent Inversion and Candidate Selection}
+A real-only ResNet filter trains for 1,500 steps. For each eligible real image, 120 inversion updates optimize a latent code using pixel, multiscale ResNet, cosine, discriminator-feature and latent-norm penalties. The sampler chooses a partner among up to five nearby same-class examples in the filter's feature space. Spherical linear interpolation (SLERP) blends their inverted codes with a coefficient in $[0.15,0.40]$. The implementation adds Gaussian perturbations and rescales the vector norm.
+
+The default candidate pool is eight times the quota. Selection cycles through anchors, prioritizing a probability margin $p(k\mid x)-\max_{j\ne k}p(j\mid x)>0.05$, then accepting smaller positive margins. It favors feature diversity among candidates. A final fallback can accept nonpositive margins. The method therefore offers a selection preference with no guarantee of correct labels. The fallback counts and matched ablations needed to assess its effect are missing.
+
+\section{Experimental Protocol}
+\subsection{Training and Checkpoint Selection}
+The following settings describe the two protocols in the cited implementation. The results file contains aggregate metrics without a protocol identifier. We distinguish these settings from the individual runs documented in Section~\ref{sec:logs}.
+The downstream classifier is a ResNet-18 \cite{resnet} trained from scratch. A $3\times3$ stride-one convolution accepts the native channels, the first max-pooling operation is removed, and the final linear layer has $K$ outputs. These choices preserve early spatial resolution. In the integrated implementation, a seeded permutation of the assembled training pool supplies complete batches of 32. The optimizer is AdamW with initial learning rate $10^{-3}$, weight decay $10^{-4}$ and cosine decay. Every 200 updates the classifier is evaluated on real validation images. The checkpoint with the greatest validation macro-F1 is retained.
+
+The default project run uses 4,000 updates. Blood, Derma, Path and Tissue use random transposition and flips. The remaining tasks use rotations up to $7^\circ$. Group05 uses 3,000 updates and rotations up to $15^\circ$, disabling flips on the organ datasets and Pneumonia. The shared configuration lists data seed 42 and model seeds 42, 43 and 44. The command line defaults to seed 42. Seed coverage varies in the saved logs.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Full-run generator settings in the cited implementation. Learning rates are initial values. The G1, G2 and original G3 settings are unavailable.}
+  \label{tab:gencfg}
+  \small
+  \begin{tabularx}{\linewidth}{@{}lrr>{\raggedright\arraybackslash}X@{}}
+    \toprule Model & Batch & Learning rate & Budget and sampling\\\midrule
+    Autoencoder & 64 & $3\times10^{-4}$ & 4,000 updates, lowest validation macro-L1.\\
+    E9, E12, E14 & 32 & $2\times10^{-4}$ & 10,000 velocity updates, EMA up to 0.999. The E14 critic uses $10^{-4}$.\\
+    cDCGAN & 32 & $2\times10^{-4}$ & At least 60 epochs, targeting 6,000 updates, EMA sampling.\\
+    V5 & 32 & $10^{-4}$ & At least 90 epochs, targeting 9,000 updates. The discriminator uses $3\times10^{-4}$.\\
+    G4 & 16 & $10^{-4}$ & 30,000 updates, EMA 0.9995, a checkpoint every 2,000 updates.\\
+    \bottomrule
+  \end{tabularx}
+  \tabnote{For both GAN schedules, the code takes the larger of the nominal epoch budget and the epochs needed for the update target, capped at 400 epochs. Small datasets can fall short of that target.}
+\end{table}
+
+\subsection{Endpoints and Comparison Rules}
+With true positives $TP_k$, false positives $FP_k$ and false negatives $FN_k$ on the test split, the main endpoints are
+\begin{equation}
+  F_{\rm macro}=\frac{1}{K}\sum_k\frac{2TP_k}{2TP_k+FP_k+FN_k},
+  \qquad \mathrm{BA}=\frac1K\sum_k\frac{TP_k}{TP_k+FN_k}.
+\end{equation}
+Macro-F1 weights each class equally and depends on both precision and recall. Balanced accuracy (BA) averages recall alone. Accuracy weights recall by test support. Macro one-vs-rest AUROC averages the ranking performance of each class score against all remaining classes. 
+
+We calculated each difference before rounding. A change of 0.01 in macro-F1 equals one percentage point. For a condition $m$, we computed its mean and its mean difference from oversampling as
+\begin{equation}
+  \bar F_m=\frac{1}{11}\sum_{d=1}^{11}F_{d,m},
+  \qquad \overline\Delta_{m,\mathrm{B2}}=\frac{100}{11}\sum_{d=1}^{11}
+  (F_{d,m}-F_{d,\mathrm{B2}}).
+\end{equation}
+Each dataset receives equal weight, irrespective of test size. The 110 rows provide all four metrics. They contain no per-run predictions or paired seed identifiers, so we report descriptive differences without significance tests.
+
+\section{Results}
+\subsection{Test Macro-F1 by Dataset}
+E12 led by mean macro-F1 (0.7602) and finished first on Pneumonia. E14 had the most first-place finishes, leading on Blood, Derma and OCT.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Test macro-F1 by dataset and condition. Bold marks the highest score in each row, selected before rounding. V5 denotes \texttt{G3\_v5}.}
+  \label{tab:macrof1}
+  \matrixstart
+  Blood & 0.9792 & 0.9770 & 0.9782 & 0.9791 & 0.9771 & 0.9786 & 0.9770 & 0.9805 & 0.9822 & \best{0.9827} \\
+  Breast & 0.8160 & 0.8101 & 0.8045 & 0.8016 & 0.7878 & 0.8052 & 0.7998 & \best{0.8426} & 0.8416 & 0.7721 \\
+  Derma & 0.5124 & 0.4331 & 0.5386 & 0.5496 & 0.5312 & 0.5516 & 0.5470 & 0.5115 & 0.5169 & \best{0.5534} \\
+  OCT & 0.6849 & 0.7760 & 0.7818 & 0.7682 & 0.5738 & 0.6459 & 0.7192 & 0.5986 & 0.8449 & \best{0.8551} \\
+  OrganA & \best{0.9427} & 0.9366 & 0.9346 & 0.9222 & 0.9383 & 0.9366 & 0.9376 & 0.9405 & 0.9336 & 0.9374 \\
+  OrganC & 0.9078 & 0.9073 & 0.9057 & \best{0.9161} & 0.9070 & 0.9135 & 0.8999 & 0.9082 & 0.9078 & 0.8942 \\
+  OrganS & \best{0.7634} & 0.7448 & 0.7368 & 0.7551 & 0.7520 & 0.7469 & 0.7448 & 0.7517 & 0.7418 & 0.7379 \\
+  Path & 0.8541 & 0.8397 & \best{0.8789} & 0.8255 & 0.8023 & 0.8610 & 0.8582 & 0.8723 & 0.8509 & 0.8626 \\
+  Pneumonia & 0.8845 & 0.8739 & 0.8713 & 0.8425 & 0.8772 & 0.8657 & 0.8804 & 0.8785 & \best{0.8974} & 0.8815 \\
+  Retina & 0.3555 & \best{0.3670} & 0.3329 & 0.3051 & 0.3346 & 0.3414 & 0.3472 & 0.3307 & 0.3443 & 0.3272 \\
+  Tissue & 0.4971 & 0.5049 & \best{0.5181} & 0.4707 & 0.4799 & 0.4758 & 0.4857 & 0.5026 & 0.5008 & 0.4991 \\
+  \matrixend
+  \tabnote{B0 exceeds E12 on OrganC by about 0.000036. Appendix~\ref{sec:trace} identifies the data source.}
+\end{table}
+
+\FloatBarrier
+\subsection{Mean Performance and Comparison with Controls}
+\begin{table}[htbp]
+  \centering
+  \caption{Unweighted means across eleven datasets. The two $\Delta$ columns show mean macro-F1 differences in percentage points. The last three columns count datasets.}
+  \label{tab:means}
+  \small\setlength{\tabcolsep}{2.8pt}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l*{9}{r}@{}}
+  \toprule
+  Code & Macro-F1 & BA & Accuracy & AUROC & $\Delta$ B0 & $\Delta$ B2 & $>$B2 & $>$Best & First\\\midrule
+  B0 & 0.7452 & 0.7490 & 0.8103 & 0.9362 & -- & $-0.76$ & 7 & -- & 2 \\
+  B1 & 0.7428 & 0.7573 & 0.7901 & 0.9418 & $-0.25$ & $-1.01$ & 6 & -- & 1 \\
+  B2 & 0.7528 & \best{0.7596} & 0.8075 & 0.9367 & $+0.76$ & -- & -- & -- & 2 \\
+  \midrule
+  G1 & 0.7396 & 0.7409 & 0.8104 & 0.9410 & $-0.56$ & $-1.32$ & 4 & 2 & 1 \\
+  G2 & 0.7237 & 0.7311 & 0.7884 & 0.9362 & $-2.15$ & $-2.91$ & 5 & 0 & 0 \\
+  G3 & 0.7384 & 0.7408 & 0.8020 & 0.9395 & $-0.69$ & $-1.45$ & 7 & 2 & 0 \\
+  V5 & 0.7451 & 0.7463 & 0.8046 & 0.9429 & $-0.01$ & $-0.77$ & 5 & 1 & 0 \\
+  G4 & 0.7380 & 0.7466 & 0.8058 & 0.9351 & $-0.73$ & $-1.49$ & 6 & 3 & 1 \\
+  \midrule
+  E12 & \best{0.7602} & 0.7593 & \best{0.8203} & 0.9443 & $+1.50$ & $+0.74$ & 7 & 4 & 1 \\
+  E14 & 0.7548 & 0.7531 & 0.8151 & \best{0.9612} & $+0.96$ & $+0.20$ & 6 & 3 & 3 \\
+  \bottomrule
+  \end{tabular*}
+  \tabnote{Bold marks the largest mean per metric. $>$B2 counts strict gains over oversampling. $>$Best counts gains over all three real-data controls. First counts the highest macro-F1 among all ten conditions. Dashes mark inapplicable comparisons. G1 includes the flagged Breast values in Appendix~\ref{sec:checks}.}
+\end{table}
+
+\textbf{Flow matching.} E12 exceeded B2 on seven datasets and all three controls on four (Blood, Breast, OCT and Pneumonia). E14 exceeded B2 on six datasets and all three controls on three. E12 led in mean accuracy (0.8203), B2 in balanced accuracy (0.7596) and E14 in macro one-vs-rest AUROC (0.9612).
+
+\textbf{GANs and diffusion.} G1 led on OrganC and G4 led on Breast. G3 exceeded B2 on seven tasks, yet its 13.59-point deficit on OCT contributed to a mean loss of 1.45 points. G2 exceeded B0 only on Derma.
+
+\FloatBarrier
+\subsection{How Often Did Synthesis Beat the Strongest Control?}
+For each dataset, we took the highest macro-F1 among the seven generative conditions and subtracted the highest among B0, B1 and B2. With seven candidates against three, the generative methods have more opportunities to lead. Figure~\ref{fig:diffbar} therefore describes the results after testing. Choosing a method for a new dataset would require validation data.
+
+\newcommand{\diffbar}[7]{%
+  \node[anchor=west] at (-8.7,#1) {#2};
+  \node at (-6.0,#1) {#3};
+  \node at (-4.3,#1) {#4};
+  \fill[#7] (0,#1-.20) rectangle (#5,#1+.20);
+  \node[anchor=east,text=#7,font=\footnotesize\sffamily\bfseries] at (9.55,#1) {#6};}
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=.89cm,y=.73cm,every node/.style={font=\footnotesize\sffamily,text=navy}]
+    \foreach \x in {-2,-1,0,1,2,3,4,5,6,7,8}{
+      \draw[linegray,thin] (\x,.5)--(\x,-10.52);
+      \node[font=\footnotesize] at (\x,-11.09){$\x$};}
+    \draw[muted,line width=0.65pt] (0,.5)--(0,-10.52);
+    \node[anchor=west,font=\footnotesize\sffamily\bfseries] at (-8.7,1.2){Dataset};
+    \node[font=\footnotesize\sffamily\bfseries] at (-6,1.2){Control};
+    \node[font=\footnotesize\sffamily\bfseries] at (-4.3,1.2){Model};
+    \node[font=\footnotesize\sffamily\bfseries] at (3,1.2){Macro-F1 difference (percentage points)};
+    \node[anchor=east] at (9.55,1.2){$\Delta$};
+  \diffbar{0}{Blood}{B0}{E14}{0.35736}{+0.36}{teal}
+  \diffbar{-1}{Breast}{B0}{G4}{2.65580}{+2.66}{teal}
+  \diffbar{-2}{Derma}{B2}{E14}{1.47765}{+1.48}{teal}
+  \diffbar{-3}{OCT}{B2}{E14}{7.33380}{+7.33}{teal}
+  \diffbar{-4}{OrganA}{B0}{G4}{-0.22280}{-0.22}{rust}
+  \diffbar{-5}{OrganC}{B0}{G1}{0.82585}{+0.83}{teal}
+  \diffbar{-6}{OrganS}{B0}{G1}{-0.82585}{-0.83}{rust}
+  \diffbar{-7}{Path}{B2}{G4}{-0.65750}{-0.66}{rust}
+  \diffbar{-8}{Pneumonia}{B0}{E12}{1.28650}{+1.29}{teal}
+  \diffbar{-9}{Retina}{B1}{V5}{-1.98320}{-1.98}{rust}
+  \diffbar{-10}{Tissue}{B2}{G4}{-1.54550}{-1.55}{rust}
+  \end{tikzpicture}
+  \caption{Best generative method versus best real-data control on each dataset. Bars to the right favor synthesis. Bars to the left favor a real-data control.}
+  \label{fig:diffbar}
+\end{figure}
+
+\textbf{Choice of control.} The best control varied across datasets. Selecting the highest of B0, B1 and B2 on each test set gave a mean of 0.7616, slightly above E12 at 0.7602. This retrospective comparison shows why the choice of control matters. Only B2, with a mean of 0.7528, directly tests whether repeated examples can account for a gain at matched class counts.
+
+\textbf{OCT and Derma.} On OCT, oversampling raised macro-F1 from 0.6849 to 0.7818. E14 reached 0.8551, a gain of 17.02 points over B0 and 7.33 over B2. On Derma, E14 gained 4.10 points over B0 and 1.48 over B2. B2 still had higher balanced accuracy on Derma (0.5607 versus 0.5519). The macro-F1 gain alone does not establish that E14 recovered more minority cases.
+
+\textbf{Blood, Breast and Pneumonia.} E14 led E12 by 0.05 points on Blood. On Breast, G4 and E12 both exceeded B0 by more than 2.5 points. The small Breast test set and the overlap described in Appendix~\ref{sec:checks} limit interpretation. E12 recorded its only first-place finish on Pneumonia, scoring 0.8974 against 0.8845 for B0.
+
+\textbf{Organ views.} B0 led on OrganA and OrganS, while G1 led on OrganC. All three tasks have eleven classes and 6,000 selected training images. Those two properties alone do not predict which method will perform best.
+
+\textbf{Path, Tissue and Retina.} On Path and Tissue, B2 exceeded the strongest generator, G4, by 0.66 and 1.55 points. On Retina, B1 scored 0.3670 against 0.3472 for V5. Additional ordinal metrics would help distinguish errors between adjacent grades from larger grading errors.
+
+\subsection{Evidence from Individual Runs}\label{sec:logs}
+\subhead{Conditional DDPM Across Seeds}
+Notebook 04--05 preserves a progress snapshot with 10 of 33 planned combinations complete. Three datasets have results for all three seeds. Table~\ref{tab:g4seeds} recomputes their means and sample standard deviations from the displayed, rounded values. Breast seed 42 reached 0.8645. The log pauses at step 5,009 of seed 43, so it cannot confirm the final Breast mean.
+
+\begin{table}[htbp]
+  \centering
+  \caption{G4 test macro-F1 from the \src{notebooks/04-05-cddpm-eval-quang.ipynb}{conditional DDPM notebook}. The sample standard deviation uses denominator $3-1$.}
+  \label{tab:g4seeds}
+  \small
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+    \toprule Dataset & Seed 42 & Seed 43 & Seed 44 & Mean & Sample SD & CSV mean\\\midrule
+    Path & 0.8692 & 0.8788 & 0.8690 & 0.8723 & 0.0056 & 0.8723\\
+    Derma & 0.4883 & 0.5249 & 0.5214 & 0.5115 & 0.0202 & 0.5115\\
+    Blood & 0.9797 & 0.9840 & 0.9779 & 0.9805 & 0.0031 & 0.9805\\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+All three means agree with the summary at four decimals. On Derma, the observed G4 range spans 3.66 points, whereas the difference between the G4 and B0 means is only $-0.09$ points. The G4 standard deviation alone cannot quantify uncertainty in that contrast. Paired B0 observations are needed.
+
+\subhead{What Class Weighting and Oversampling Changed}
+The \src{notebooks/05-evaluate-shared.ipynb}{shared evaluation notebook} preserves four seed-42 baseline summaries. Derma B1 and B2 attained test macro-F1 of 0.4317 and 0.5513. On Path the corresponding values were 0.8430 and 0.8732. These are individual runs. The Path B2 validation score peaked at 0.9648 at step 2,800, illustrating why the validation maximum should be kept separate from held-out performance.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Selected seed-42 test classes from notebook 05. $P$ denotes precision, $R$ recall, and Support counts are real test images.}
+  \label{tab:nb05classes}
+  \small\setlength{\tabcolsep}{3.5pt}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+    \toprule & &\multicolumn{3}{c}{B1, class weighting}&\multicolumn{3}{c}{B2, oversampling}\\
+    \cmidrule(lr){3-5}\cmidrule(l){6-8}
+    Dataset and class & Support & $P$ & $R$ & F1 & $P$ & $R$ & F1\\\midrule
+    Derma 3, dermatofibroma & 23 & .104 & .217 & .141 & .280 & .304 & .292\\
+    Derma 5, melanocytic nevi & 1,341 & .928 & .673 & .780 & .867 & .912 & .889\\
+    Derma 6, vascular lesions & 29 & .351 & .897 & .505 & .733 & .759 & .746\\
+    Path 7, cancer-associated stroma & 421 & .905 & .454 & .604 & .782 & .570 & .659\\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+On Derma class 6, B2 improved precision enough to increase F1 despite lower recall. On class 3, both quantities improved, but B2 still detected only seven of 23 cases. This distinction matters when the objective is specifically to recover rare classes. Comparable class-level evidence for E14 and V5 is missing.
+
+\subhead{cDCGAN Training Diagnostics and G2 Coverage}
+Notebook 03 preserves a mid-run snapshot for Path seed 43 (epoch 30 of 60, discriminator loss 0.6066, generator loss 1.1117). Full 60-epoch generation and seed-42 classifier evaluations across all eleven datasets were subsequently completed and are recorded under condition \textbf{G2} (mean macro-F1 0.7237, minority-pool FID mean 133.23; Table~\ref{tab:fid}).
+
+\section{Discussion and Conclusion}
+\subsection{How Much Does OCTMNIST Influence the Results?}
+OCT produced the largest improvement over the best control. To assess its influence, we repeated the mean comparisons with OCT omitted. This sensitivity analysis retains the other ten datasets and leaves the primary eleven-dataset comparison unchanged.
+
+\begin{table}[H]
+  \centering
+  \caption{Macro-F1 differences in percentage points. The positive count, mean and median use all eleven tasks. The last column excludes OCT.}
+  \label{tab:octsens}
+  \small
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+    \toprule Contrast & Positive tasks & Mean & Median & Mean without OCT\\\midrule
+  V5 minus G3 & 5/11 & $+0.677$ & $-0.157$ & $+0.013$ \\
+  E12 minus B0 & 6/11 & $+1.495$ & $+0.303$ & $+0.045$ \\
+  E14 minus B0 & 5/11 & $+0.960$ & $-0.304$ & $-0.646$ \\
+  E12 minus B2 & 7/11 & $+0.735$ & $+0.402$ & $+0.177$ \\
+  E14 minus B2 & 6/11 & $+0.200$ & $+0.107$ & $-0.514$ \\
+  E14 minus E12 & 5/11 & $-0.535$ & $-0.170$ & $-0.691$ \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\textbf{Pixel-space flow matching.} Across all tasks, the median E12 gain over B2 was 0.40 points, smaller than the mean gain of 0.74. E12 remained slightly above B2 after excluding OCT. E14 fell below B2 by 0.51 points. E14 outperformed E12 on Blood, Derma, OCT, OrganA and Path. The largest advantage was on Derma ($+3.65$ points) and the largest deficit on Breast ($-6.95$ points). Because the historical training settings are incomplete, these differences cannot isolate the effect of the two auxiliary losses.
+
+\textbf{ACGAN V5.} V5 improved on G3 on five tasks. Its mean gain of 0.68 points fell to 0.01 without OCT. On OCT, V5 raised macro-F1 from 0.6459 to 0.7192, still below B2 at 0.7818. On OrganC it fell from 0.9135 to 0.8999. The results give little evidence of a consistent classification gain from V5. Measuring mode collapse requires a separate assessment of sample diversity.
+
+\subsection{Design of a Confirmatory Experiment}
+A replication should hold the selected real images, transformations, batch size, training steps and classifier initialization fixed within each dataset and seed. B2 and each generator should add the same number of images per class. B0 and B1 should use the original pool. Select each checkpoint by validation macro-F1 and record separate generator and classifier seeds. Report paired differences on the same test examples, together with per-class precision and recall.
+
+To study E14, compare the two auxiliary losses individually and together against E12. To study V5, vary the proxy loss, inversion and candidate selection one at a time. Compare equal-sized G3 and V5 samples using feature coverage and nearest-neighbor distances within each class.
+
+\subsection{Conclusion}
+E12 achieved the highest mean macro-F1, while E14 produced the largest gain over a real-data control on OCT. Real-data methods led on five of eleven tasks. For a new dataset, the first experiment should compare all three controls with flow matching under identical class quotas for oversampling and synthesis. OCT is the clearest priority for replication.
+
+\clearpage
+
+\appendix
+\section{Supplementary Test Metrics}\label{sec:supp}
+The columns follow Table~\ref{tab:macrof1}. All values are reported means rounded to four decimals. Asterisks mark the two values of a single inconsistent metric pair (Appendix~\ref{sec:checks}).
+\begin{table}[htbp]
+  \centering
+  \caption{Test balanced accuracy, the unweighted mean of class recalls.}
+  \label{tab:balacc}
+  \matrixstart
+  Blood & 0.9787 & 0.9784 & 0.9791 & 0.9794 & 0.9775 & 0.9789 & 0.9771 & 0.9805 & 0.9837 & 0.9820 \\
+  Breast & 0.8335 & 0.8160 & 0.8070 & 0.7928\rlap{\textsuperscript{*}} & 0.7989 & 0.7974 & 0.7980 & 0.8546 & 0.8340 & 0.7475 \\
+  Derma & 0.5051 & 0.5447 & 0.5607 & 0.5593 & 0.5478 & 0.5539 & 0.5428 & 0.5168 & 0.5136 & 0.5519 \\
+  OCT & 0.7227 & 0.7850 & 0.7913 & 0.7850 & 0.6420 & 0.6877 & 0.7433 & 0.6613 & 0.8450 & 0.8570 \\
+  OrganA & 0.9390 & 0.9353 & 0.9336 & 0.9219 & 0.9371 & 0.9353 & 0.9365 & 0.9415 & 0.9316 & 0.9349 \\
+  OrganC & 0.9071 & 0.9086 & 0.9068 & 0.9149 & 0.9070 & 0.9138 & 0.8994 & 0.9085 & 0.9044 & 0.8927 \\
+  OrganS & 0.7614 & 0.7481 & 0.7402 & 0.7516 & 0.7507 & 0.7456 & 0.7454 & 0.7510 & 0.7408 & 0.7434 \\
+  Path & 0.8627 & 0.8457 & 0.8837 & 0.8265 & 0.8033 & 0.8678 & 0.8659 & 0.8768 & 0.8572 & 0.8690 \\
+  Pneumonia & 0.8661 & 0.8553 & 0.8521 & 0.8214 & 0.8577 & 0.8456 & 0.8623 & 0.8603 & 0.8808 & 0.8628 \\
+  Retina & 0.3643 & 0.3754 & 0.3661 & 0.3203 & 0.3462 & 0.3455 & 0.3550 & 0.3596 & 0.3445 & 0.3507 \\
+  Tissue & 0.4981 & 0.5381 & 0.5350 & 0.4768 & 0.4745 & 0.4772 & 0.4837 & 0.5017 & 0.5168 & 0.4922 \\
+  \matrixend
+\end{table}
+
+On Derma, B1 increased balanced accuracy from 0.5051 to 0.5447 relative to B0, while macro-F1 fell from 0.5124 to 0.4331. Class weighting can raise average recall while reducing precision. On Tissue, B1 led in balanced accuracy (0.5381) and B2 led in macro-F1 (0.5181). The two metrics reward different aspects of performance.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Test accuracy, the proportion of all test images classified correctly.}
+  \label{tab:acc}
+  \matrixstart
+  Blood & 0.9800 & 0.9781 & 0.9791 & 0.9804 & 0.9772 & 0.9787 & 0.9781 & 0.9808 & 0.9839 & 0.9833 \\
+  Breast & 0.8483 & 0.8483 & 0.8462 & 0.9167\rlap{\textsuperscript{*}} & 0.8269 & 0.8504 & 0.8440 & 0.8718 & 0.8782 & 0.8397 \\
+  Derma & 0.7669 & 0.6070 & 0.7539 & 0.7625 & 0.7541 & 0.7663 & 0.7644 & 0.7591 & 0.7651 & 0.7711 \\
+  OCT & 0.7227 & 0.7850 & 0.7913 & 0.7850 & 0.6420 & 0.6877 & 0.7433 & 0.6613 & 0.8450 & 0.8570 \\
+  OrganA & 0.9460 & 0.9416 & 0.9383 & 0.9263 & 0.9418 & 0.9413 & 0.9422 & 0.9449 & 0.9378 & 0.9407 \\
+  OrganC & 0.9185 & 0.9176 & 0.9154 & 0.9264 & 0.9166 & 0.9233 & 0.9123 & 0.9179 & 0.9175 & 0.9075 \\
+  OrganS & 0.8042 & 0.7883 & 0.7880 & 0.7934 & 0.7961 & 0.7908 & 0.7910 & 0.7940 & 0.7836 & 0.7855 \\
+  Path & 0.8854 & 0.8778 & 0.9052 & 0.8656 & 0.8531 & 0.8906 & 0.8903 & 0.9053 & 0.8833 & 0.8947 \\
+  Pneumonia & 0.8985 & 0.8900 & 0.8878 & 0.8654 & 0.8926 & 0.8835 & 0.8948 & 0.8937 & 0.9087 & 0.8958 \\
+  Retina & 0.5150 & 0.4850 & 0.4717 & 0.4825 & 0.4625 & 0.4933 & 0.4733 & 0.5325 & 0.4825 & 0.4650 \\
+  Tissue & 0.6277 & 0.5727 & 0.6060 & 0.6103 & 0.6091 & 0.6159 & 0.6169 & 0.6021 & 0.6372 & 0.6254 \\
+  \matrixend
+\end{table}
+
+Each OCT test class contains 250 images, so accuracy and balanced accuracy must coincide on that split. All ten OCT rows satisfy this identity. The selected OCT training classes have different sizes, ranging from 477 to 2,833 images.
+
+In contrast, melanocytic nevi account for 1,341 of the 2,005 Derma test examples and dermatofibroma for only 23. Changes in recall for the majority class have much more influence on accuracy. This helps explain why B0 achieves 0.7669 accuracy but only 0.5124 macro-F1 on Derma.
+
+\begin{table}[H]
+  \centering
+  \caption{Test macro one-vs-rest AUROC across all eleven datasets and ten conditions.}
+  \label{tab:auroc}
+  \matrixstart
+  Blood & 0.9991 & 0.9990 & 0.9991 & 0.9991 & 0.9991 & 0.9992 & 0.9990 & 0.9990 & 0.9992 & 0.9992 \\
+  Breast & 0.9023 & 0.9039 & 0.8828 & 0.8972 & 0.9002 & 0.9032 & 0.9164 & 0.9077 & 0.9177 & 0.9217 \\
+  Derma & 0.8924 & 0.9328 & 0.9350 & 0.9295 & 0.9291 & 0.9320 & 0.9209 & 0.9328 & 0.9419 & 0.9375 \\
+  OCT & 0.9634 & 0.9686 & 0.9653 & 0.9753 & 0.9405 & 0.9636 & 0.9634 & 0.9632 & 0.9658 & 0.9978 \\
+  OrganA & 0.9974 & 0.9974 & 0.9964 & 0.9974 & 0.9977 & 0.9976 & 0.9977 & 0.9974 & 0.9974 & 0.9938 \\
+  OrganC & 0.9938 & 0.9938 & 0.9949 & 0.9938 & 0.9940 & 0.9933 & 0.9938 & 0.9921 & 0.9901 & 0.9799 \\
+  OrganS & 0.9780 & 0.9782 & 0.9757 & 0.9785 & 0.9798 & 0.9779 & 0.9793 & 0.9781 & 0.9769 & 0.9775 \\
+  Path & 0.9780 & 0.9830 & 0.9725 & 0.9847 & 0.9703 & 0.9810 & 0.9873 & 0.9762 & 0.9792 & 0.9850 \\
+  Pneumonia & 0.9783 & 0.9748 & 0.9681 & 0.9770 & 0.9728 & 0.9759 & 0.9753 & 0.9734 & 0.9766 & 0.9740 \\
+  Retina & 0.7193 & 0.7249 & 0.7201 & 0.7218 & 0.7224 & 0.7120 & 0.7416 & 0.6568 & 0.7350 & 0.9036 \\
+  Tissue & 0.8958 & 0.9034 & 0.8942 & 0.8962 & 0.8925 & 0.8992 & 0.8967 & 0.9090 & 0.9075 & 0.9033 \\
+  \matrixend
+\end{table}
+
+On Retina, E14 recorded the highest AUROC (0.9036) and a macro-F1 of 0.3272. B1 recorded an AUROC of 0.7249 and the highest macro-F1 (0.3670). AUROC measures ranking within each one-vs-rest comparison, whereas macro-F1 depends on the final class decision. Checking the probability columns, class order and run identifiers would help explain this gap.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Minority-pool and macro per-class Fr\'echet Inception Distance (FID $\downarrow$) using canonical 2,048-d Inception-v3 features (\texttt{torchmetrics}, \texttt{normalize=True}). G2 uses seed 42; G3, V5 and G4 report 3-seed means. Bold marks the lowest (best) FID per block.}
+  \label{tab:fid}
+  \small\setlength{\tabcolsep}{3.5pt}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l*{8}{r}@{}}
+    \toprule & \multicolumn{4}{c}{Minority-Pool FID $\downarrow$} & \multicolumn{4}{c}{Macro Class FID $\downarrow$}\\
+    \cmidrule(lr){2-5}\cmidrule(l){6-9}
+    Dataset & G2 & G3 & V5 & G4 & G2 & G3 & V5 & G4\\\midrule
+    Blood & 42.62 & 57.49 & 70.60 & \best{35.56} & 64.31 & 82.17 & 102.51 & \best{58.14} \\
+    Breast & 226.70 & 215.03 & 310.30 & \best{71.32} & 226.70 & 215.03 & 310.30 & \best{71.32} \\
+    Derma & \best{70.87} & 124.18 & 228.49 & 84.14 & \best{106.75} & 167.19 & 261.52 & 121.09 \\
+    OCT & 63.02 & 72.45 & 82.46 & \best{15.90} & 71.35 & 84.28 & 93.37 & \best{21.77} \\
+    OrganA & 127.49 & 147.29 & 148.78 & \best{34.97} & 181.30 & 203.04 & 211.81 & \best{70.06} \\
+    OrganC & 139.60 & 153.17 & 126.25 & \best{43.06} & 183.83 & 203.35 & 188.41 & \best{74.83} \\
+    OrganS & 134.25 & 147.29 & 136.66 & \best{36.72} & 185.58 & 205.87 & 205.39 & \best{76.58} \\
+    Path & 184.88 & 160.52 & 148.47 & \best{119.82} & 233.00 & 206.82 & 191.17 & \best{169.31} \\
+    Pneumonia & 373.71 & 135.68 & 74.64 & \best{21.87} & 373.71 & 135.68 & 74.64 & \best{21.87} \\
+    Retina & 78.27 & 98.34 & 122.38 & \best{56.49} & 87.96 & 110.48 & 137.11 & \best{67.29} \\
+    Tissue & 24.11 & 67.41 & 122.48 & \best{18.24} & 51.34 & 96.47 & 170.27 & \best{40.80} \\
+    \midrule 11-DS Mean & 133.23 & 125.35 & 142.87 & \best{48.92} & 160.53 & 155.49 & 176.96 & \best{72.10} \\
+    \bottomrule
+  \end{tabular*}
+  \tabnote{Evaluated against real minority-class training splits from \texttt{shared\_dataset.py} (sanity check real-vs-real FID $=0.0000$). E12 and E14 FID values are not included in this archive.}
+\end{table}
+
+\section{Score Integrity and Split Checks}\label{sec:checks}
+\subsection*{A Consistency Check for Binary Tests}
+Let $n_0<n_1$ be the two test supports, $r_0,r_1$ their recalls, $A$ accuracy and $B$ balanced accuracy. For identical test examples and equally aggregated runs,
+\begin{equation}
+  A=\frac{n_0r_0+n_1r_1}{n_0+n_1},\qquad 2B=r_0+r_1
+  \quad\Longrightarrow\quad r_1=\frac{(n_0+n_1)A-2n_0 B}{n_1-n_0}.
+\end{equation}
+
+The identity also holds for means with matching run weights. Of the 20 binary-task rows, only Breast G1 implies a recall outside $[0,1]$. Table~\ref{tab:binarycheck} also shows the corresponding calculation for Pneumonia E14.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Recall implied by the reported accuracy and balanced accuracy under fixed test supports.}
+  \label{tab:binarycheck}
+  \small
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrl@{}}
+    \toprule Dataset & Code & $n_0$ & $n_1$ & $A$ & $B$ & Implied $r_1$ & Check\\\midrule
+    Breast & G1 & 42 & 114 & 0.916667 & 0.792832 & 1.0611 & Infeasible\\
+    Pneumonia & E14 & 234 & 390 & 0.895800 & 0.862800 & 0.9948 & Feasible\\\bottomrule
+  \end{tabular*}
+\end{table}
+
+Rounding cannot explain the Breast result. We retained both reported values and flagged them in Tables~\ref{tab:balacc} and~\ref{tab:acc}. Resolving the discrepancy requires the original predictions, split identifiers and averaging weights. This check alone cannot establish which entry is incorrect or whether macro-F1 is affected.
+
+\subsection*{Exact Image Overlap}
+The \src{artifacts/data_checks.json}{data checks} report within-training duplicates on Derma (1), OCT (24) and Pneumonia (18). Training--validation overlaps occur on OCT (98) and Pneumonia (8). Training--test overlaps occur on Breast (1) and Blood (3), and Blood has one validation--test overlap. These counts refer to exact pixels. The OCT implementation computes a secondary cleaned validation score, while checkpoint selection uses ordinary validation macro-F1. The CSV supplies no cleaned analysis or patient-level split verification.
+
+\section{Source Record and Reproducibility}\label{sec:trace}
+% ==============================================================================
+
+The numerical source is \texttt{eval\_all\_11\_final\_with\_G4\_v5.csv}, included with the LaTeX project. The script \texttt{verify\_results.py} checks the 440 metric entries, recalculates the aggregate comparisons and verifies the plotted differences. It removes the suffix \texttt{\_G3\_seed42} from G2 dataset names only. The \href{\repo/tree/\commit}{Group 9 repository at revision \texttt{13a12e6019}} documents the methods and historical logs. The \src{Synthetic_Medical_Data_Augmentation.tex}{presentation} supplies the GAN labels.
+\begin{table}[H]
+  \centering
+  \caption{Repository artifacts and notebooks supporting each aspect of the study.}
+  \label{tab:evidence}
+  \small
+  \begin{tabularx}{\linewidth}{@{}p{.24\linewidth}>{\raggedright\arraybackslash}X@{}}
+    \toprule Evidence & Files at the analyzed revision\\\midrule
+    Data and quotas & \href{\repo/tree/\commit/artifacts}{Artifacts}, \src{medaug/data.py}{data loader}, \src{medaug/datasets.json}{training masks}, \src{medaug/planning.py}{quota rules}, \src{medaug/pool.py}{pool construction} and \src{medaug/artifacts.py}{manifest verification}.\\
+    Architectures & \src{medaug/models/cdcgan.py}{cDCGAN}, \src{medaug/models/ddpm.py}{diffusion U-Net}, \src{medaug/models/reacgan.py}{ReACGAN}, \src{medaug/models/autoencoder.py}{autoencoder}, \src{medaug/models/latent.py}{latent velocity network} and \src{medaug/models/pixel.py}{pixel U-Net and critic}.\\
+    Optimization & \src{medaug/generators/flow.py}{Flow matching}, \src{medaug/generators/acgan.py}{V5}, \src{medaug/generators/slerp.py}{inversion and selection}, \src{medaug/generators/cdcgan.py}{cDCGAN}, \src{medaug/generators/cddpm.py}{G4}, \src{medaug/filtering.py}{condition filter}, \src{medaug/training.py}{classifier training} and \src{medaug/evaluation.py}{metrics}.\\
+    Notebook outputs & \src{notebooks/03-cdcgan-quyet.ipynb}{03, cDCGAN log} (plus finalized G2 output), \src{notebooks/04-05-cddpm-eval-quang.ipynb}{04--05, diffusion progress}, \src{notebooks/05-evaluate-shared.ipynb}{05, baseline summaries}, and canonical Inception-v3 FID bundles for G2, G3, V5 and G4.\\
+    Figure~\ref{fig:previews} & Derma class 0 (\src{images/dermamnist/E12/preview_0.png}{E12}, \src{images/dermamnist/E14/preview_0.png}{E14}) and Retina grade 1 (\src{images/retinamnist/E12/preview_1.png}{E12}, \src{images/retinamnist/E14/preview_1.png}{E14}). The \src{medaug/generation.py}{preview routine} defines the row order.\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+This analysis uses recorded scores and completed FID evaluations (Table~\ref{tab:fid}) without retraining classifiers on unseen splits. Canonical Fréchet Inception Distance (FID) \cite{fid} with 2,048-dimensional features covers all eleven datasets for G2 (seed 42), G3, V5 and G4; E12 and E14 remain evaluated by downstream test metrics without matched FID tables.
+
+\FloatBarrier
+\newpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+% ==============================================================================
+\begin{thebibliography}{10}
+  \small
+  \setlength{\itemsep}{2.5pt}\setlength{\parskip}{0pt}
+  \bibitem{med} J. Yang et al. \href{https://doi.org/10.1038/s41597-022-01721-8}{MedMNIST v2 --- A large-scale lightweight benchmark for 2D and 3D biomedical image classification}. \emph{Scientific Data}, 10, 41, 2023.
+  \bibitem{cgan} M. Mirza and S. Osindero. \href{https://arxiv.org/abs/1411.1784}{Conditional Generative Adversarial Nets}. arXiv:1411.1784, 2014.
+  \bibitem{dcgan} A. Radford, L. Metz and S. Chintala. \href{https://arxiv.org/abs/1511.06434}{Unsupervised Representation Learning with Deep Convolutional Generative Adversarial Networks}. ICLR, 2016.
+  \bibitem{ms} Q. Mao, H.-Y. Lee, H.-Y. Tseng, S. Ma and M.-H. Yang. \href{https://arxiv.org/abs/1903.05628}{Mode Seeking Generative Adversarial Networks for Diverse Image Synthesis}. CVPR, 2019.
+  \bibitem{acgan} A. Odena, C. Olah and J. Shlens. \href{https://proceedings.mlr.press/v70/odena17a.html}{Conditional Image Synthesis with Auxiliary Classifier GANs}. ICML, 2017.
+  \bibitem{ddpm} J. Ho, A. Jain and P. Abbeel. \href{https://arxiv.org/abs/2006.11239}{Denoising Diffusion Probabilistic Models}. NeurIPS, 2020.
+  \bibitem{fm} Y. Lipman, R. T. Q. Chen, H. Ben-Hamu, M. Nickel and M. Le. \href{https://arxiv.org/abs/2210.02747}{Flow Matching for Generative Modeling}. ICLR, 2023.
+  \bibitem{reacgan} M. Kang, W. Shim, M. Cho and J. Park. \href{https://arxiv.org/abs/2111.01118}{Rebooting ACGAN: Auxiliary Classifier GANs with Stable Training}. NeurIPS, 2021.
+  \bibitem{resnet} K. He, X. Zhang, S. Ren and J. Sun. \href{https://arxiv.org/abs/1512.03385}{Deep Residual Learning for Image Recognition}. CVPR, 2016.
+  \bibitem{fid} M. Heusel et al. \href{https://arxiv.org/abs/1706.08500}{GANs Trained by a Two Time-Scale Update Rule Converge to a Local Nash Equilibrium}. NeurIPS, 2017.
+\end{thebibliography}
+
+\end{document}

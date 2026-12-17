@@ -1,0 +1,12 @@
+dataset,condition,seed,n_real_minority,n_syn_total,fid_minority_pool,fid_macro_per_class,fid_backend
+bloodmnist,G2,42,1896,1392,42.6233,64.315,torchmetrics_pytorch_fid
+breastmnist,G2,42,147,126,226.7033,226.7033,torchmetrics_pytorch_fid
+dermamnist,G2,42,407,814,70.868,106.7485,torchmetrics_pytorch_fid
+octmnist,G2,42,1106,2056,63.0186,71.3498,torchmetrics_pytorch_fid
+organamnist,G2,42,1599,1876,127.4925,181.3014,torchmetrics_pytorch_fid
+organcmnist,G2,42,1775,2563,139.5968,183.8328,torchmetrics_pytorch_fid
+organsmnist,G2,42,1511,2821,134.254,185.5785,torchmetrics_pytorch_fid
+pathmnist,G2,42,2311,564,184.8805,232.9977,torchmetrics_pytorch_fid
+pneumoniamnist,G2,42,1214,1140,373.7119,373.7119,torchmetrics_pytorch_fid
+retinamnist,G2,42,194,311,78.2745,87.9617,torchmetrics_pytorch_fid
+tissuemnist,G2,42,1202,2299,24.1095,51.3352,torchmetrics_pytorch_fid

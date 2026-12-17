@@ -1,0 +1,219 @@
+{
+  "bloodmnist": {
+    "n_channels": 3,
+    "n_classes": 8,
+    "n_train": 6000,
+    "n_val": 1712,
+    "n_test": 3421,
+    "mean": [
+      0.796668,
+      0.660194,
+      0.696725
+    ],
+    "std": [
+      0.223021,
+      0.25452,
+      0.094825
+    ],
+    "minority_classes": [
+      0,
+      2,
+      4,
+      5
+    ]
+  },
+  "breastmnist": {
+    "n_channels": 1,
+    "n_classes": 2,
+    "n_train": 546,
+    "n_val": 78,
+    "n_test": 156,
+    "mean": [
+      0.32761
+    ],
+    "std": [
+      0.212492
+    ],
+    "minority_classes": [
+      0
+    ]
+  },
+  "dermamnist": {
+    "n_channels": 3,
+    "n_classes": 7,
+    "n_train": 7007,
+    "n_val": 1003,
+    "n_test": 2005,
+    "mean": [
+      0.763207,
+      0.538024,
+      0.561523
+    ],
+    "std": [
+      0.135685,
+      0.157222,
+      0.175144
+    ],
+    "minority_classes": [
+      0,
+      3,
+      6
+    ]
+  },
+  "octmnist": {
+    "n_channels": 1,
+    "n_classes": 4,
+    "n_train": 6000,
+    "n_val": 10832,
+    "n_test": 1000,
+    "mean": [
+      0.189855
+    ],
+    "std": [
+      0.207356
+    ],
+    "minority_classes": [
+      1,
+      2
+    ]
+  },
+  "organamnist": {
+    "n_channels": 1,
+    "n_classes": 11,
+    "n_train": 6000,
+    "n_val": 6491,
+    "n_test": 17778,
+    "mean": [
+      0.467916
+    ],
+    "std": [
+      0.286033
+    ],
+    "minority_classes": [
+      0,
+      1,
+      2,
+      3,
+      9
+    ]
+  },
+  "organcmnist": {
+    "n_channels": 1,
+    "n_classes": 11,
+    "n_train": 6000,
+    "n_val": 2392,
+    "n_test": 8216,
+    "mean": [
+      0.4949
+    ],
+    "std": [
+      0.27381
+    ],
+    "minority_classes": [
+      1,
+      2,
+      3,
+      7,
+      8
+    ]
+  },
+  "organsmnist": {
+    "n_channels": 1,
+    "n_classes": 11,
+    "n_train": 6000,
+    "n_val": 2452,
+    "n_test": 8827,
+    "mean": [
+      0.496508
+    ],
+    "std": [
+      0.273388
+    ],
+    "minority_classes": [
+      1,
+      2,
+      3,
+      7,
+      8
+    ]
+  },
+  "pathmnist": {
+    "n_channels": 3,
+    "n_classes": 9,
+    "n_train": 6000,
+    "n_val": 10004,
+    "n_test": 7180,
+    "mean": [
+      0.740343,
+      0.532165,
+      0.705575
+    ],
+    "std": [
+      0.14022,
+      0.194277,
+      0.138351
+    ],
+    "minority_classes": [
+      0,
+      4,
+      6,
+      7
+    ]
+  },
+  "pneumoniamnist": {
+    "n_channels": 1,
+    "n_classes": 2,
+    "n_train": 4708,
+    "n_val": 524,
+    "n_test": 624,
+    "mean": [
+      0.571699
+    ],
+    "std": [
+      0.174098
+    ],
+    "minority_classes": [
+      0
+    ]
+  },
+  "retinamnist": {
+    "n_channels": 3,
+    "n_classes": 5,
+    "n_train": 1080,
+    "n_val": 120,
+    "n_test": 400,
+    "mean": [
+      0.394537,
+      0.241554,
+      0.145266
+    ],
+    "std": [
+      0.320474,
+      0.20766,
+      0.149392
+    ],
+    "minority_classes": [
+      1,
+      4
+    ]
+  },
+  "tissuemnist": {
+    "n_channels": 1,
+    "n_classes": 8,
+    "n_train": 6000,
+    "n_val": 23640,
+    "n_test": 47280,
+    "mean": [
+      0.103433
+    ],
+    "std": [
+      0.098835
+    ],
+    "minority_classes": [
+      1,
+      2,
+      4,
+      5
+    ]
+  }
+}

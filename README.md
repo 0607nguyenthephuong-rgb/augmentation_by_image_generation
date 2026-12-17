@@ -270,3 +270,15 @@ python main.py --dataset DermaMNIST --protocol group05 --methods E0 B1 B2 CGAN A
 - To reuse Kaggle output, add `--legacy-root "D:\KaggleOutputs"` during the `fid` or `assets` phase with `--protocol group05`. Preserve the original run directory structure and PNG files. The reader prioritizes matching local results, then looks for G3_v5, G3_v1, CDCGAN and G4 manifests and B0, B1, B2, G3_v5 and G4 checkpoints. This option supports analysis and packaging. It does not resume training from previous Kaggle optimizer states.
 
 Run the offline tests with `python -m unittest discover -s tests -v`.
+
+---
+
+## 8. Final Results, Web Application & Deliverables
+
+- **Benchmark & FID CSVs ([result/](result/)):**
+  - `result/eval_all_11_final_with_G4_v5.csv` & `result/eval_group_summary.csv` — complete 11-dataset × 10-condition (`B0`, `B1`, `B2`, `G1`, `G2`, `G3`, `G3_v5`, `G4`, `E12`, `E14`) test metrics (with clean dataset keys, populated `G2` AUROC and `G4` `test_accuracy`).
+  - `result/fid_scores.csv`, `result/fid_per_run.csv`, `result/fid_per_class.csv` — canonical 2,048-d Inception-v3 (`torchmetrics`, `normalize=True`) minority-pool and per-class FID across all 11 datasets for `G2` (seed 42), `G3_v1`, `G3_v5`, and `G4_cDDPM`.
+  - `result/ALL_G4_EVAL_RESULTS.csv` — per-seed (`42, 43, 44`) `G4_cDDPM` evaluation runs across all 11 datasets.
+- **Additional Notebook ([notebooks/07d-quyet-g2-fid.ipynb](notebooks/07d-quyet-g2-fid.ipynb)):** Canonical Inception-v3 FID & nearest-real-neighbor audit for Quyet's `G2 (cDCGAN)` across all 11 datasets.
+- **Interactive Web Application ([medaugment_app/](medaugment_app/)):** Local Starlette + PyTorch web dashboard (`python medaugment_app/web_server.py` → `http://localhost:8000`) providing multi-model Specimen Explorer (`Real`, `G2`, `G3_v1`, `G3_v5`, `G4`), Non-Memorization NN L2 audit, Grad-CAM comparison, 11-dataset Macro-F1 Delta & FID Quality tables/plots, and Empirical Model Selection Matrix. *(Model weights `.pt` are omitted from git/zip; place checkpoints under `medaugment_app/assets/checkpoints/` to enable live CPU generation/Grad-CAM.)*
+- **Report & Presentation:** [report/Group9_Report.tex](report/Group9_Report.tex) (academic technical report; archived draft in [report/Academic_Report_Group_9.tex](report/Academic_Report_Group_9.tex)) and [slides/slide_introdl.tex](slides/slide_introdl.tex) (18-slide Beamer deck with `slides/figures/stressor_*.png` visual comparisons; archived deck in [slides/Synthetic_Medical_Data_Augmentation.tex](slides/Synthetic_Medical_Data_Augmentation.tex)).
