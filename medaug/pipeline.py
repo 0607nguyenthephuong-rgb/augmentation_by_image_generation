@@ -72,7 +72,9 @@ def run_datasets(configs: list[Config], destination):
         ("cuda" if torch.cuda.is_available() else "cpu") if cfg.device == "auto" else cfg.device
     )
     if device.type == "cuda" and not torch.cuda.is_available():
-        raise RuntimeError("CUDA is unavailable. Check your PyTorch installation or select --device cpu.")
+        raise RuntimeError(
+            "CUDA is unavailable. Check your PyTorch installation or select --device cpu."
+        )
     if device.type == "cpu":
         torch.set_num_threads(min(4, torch.get_num_threads()))
         if not cfg.smoke:
@@ -89,6 +91,10 @@ def run_datasets(configs: list[Config], destination):
             rows.append(frame)
             combined = pd.concat(rows, ignore_index=True)
             combined.to_csv(destination / "comparison_all.csv", index=False)
+            if "CGAN" in cfg.methods:
+                combined[combined.method.eq("CGAN")].to_csv(
+                    destination / "CGAN_results.csv", index=False
+                )
             if "CDCGAN" in cfg.methods:
                 combined[combined.method.eq("CDCGAN")].to_csv(
                     destination / "CDCGAN_results.csv", index=False

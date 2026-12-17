@@ -49,7 +49,9 @@ def parse_args(default_dataset, argv=None):
         "--seeds", nargs="+", type=int, default=list(Config.seeds), help="Training seeds"
     )
     parser.add_argument(
-        "--smoke", action="store_true", help="Run a quick check with the first seed and skip test evaluation"
+        "--smoke",
+        action="store_true",
+        help="Run a quick check with the first seed and skip test evaluation",
     )
     parser.add_argument(
         "--test",
@@ -69,7 +71,9 @@ def parse_args(default_dataset, argv=None):
     parser.add_argument(
         "--alpha", type=float, default=Config.alpha, help="Default distance threshold"
     )
-    parser.add_argument("--data-root", type=Path, default=Config.data_root, help="Directory containing NPZ files")
+    parser.add_argument(
+        "--data-root", type=Path, default=Config.data_root, help="Directory containing NPZ files"
+    )
     parser.add_argument(
         "--output", dest="work_root", type=Path, default=Config.work_root, help="Output directory"
     )
@@ -79,9 +83,7 @@ def parse_args(default_dataset, argv=None):
     parser.add_argument(
         "--offline", dest="allow_download", action="store_false", help="Use local data only"
     )
-    parser.add_argument(
-        "--require-shared", action="store_true", help="Require split_manifest.csv"
-    )
+    parser.add_argument("--require-shared", action="store_true", help="Require split_manifest.csv")
     parser.add_argument(
         "--no-export",
         dest="export_train_npz",
@@ -95,7 +97,9 @@ def parse_args(default_dataset, argv=None):
         help="Augmentation plan and ResNet evaluation protocol",
     )
     parser.add_argument(
-        "--with-assets", action="store_true", help="Calculate FID and create the ZIP after evaluation"
+        "--with-assets",
+        action="store_true",
+        help="Calculate FID and create the ZIP after evaluation",
     )
     parser.add_argument("--fid-weights", help="Local Inception weights file for torch-fidelity")
     parser.add_argument("--fid-batch", type=int, default=Config.fid_batch)
@@ -108,6 +112,18 @@ def parse_args(default_dataset, argv=None):
         type=int,
         default=Config.cdcgan_batch,
         help="Even batch size for cDCGAN training",
+    )
+    parser.add_argument(
+        "--cgan-steps", type=int, default=Config.cgan_steps, help="Total cGAN training steps"
+    )
+    parser.add_argument(
+        "--cgan-best-after",
+        type=int,
+        default=Config.cgan_best_after,
+        help="Only later cGAN steps qualify for best checkpoint selection",
+    )
+    parser.add_argument(
+        "--cgan-batch", type=int, default=Config.cgan_batch, help="cGAN training batch size"
     )
     parser.add_argument("--ddpm-sample-batch", type=int, default=Config.ddpm_sample_batch)
     parser.add_argument(
@@ -130,7 +146,9 @@ def parse_args(default_dataset, argv=None):
     if opts["run_test"] and (
         opts["smoke"] or opts["phase"] not in ("all", "train_resnet", "assets")
     ):
-        parser.error("--test requires the all, assets or train_resnet phase and cannot be combined with --smoke.")
+        parser.error(
+            "--test requires the all, assets or train_resnet phase and cannot be combined with --smoke."
+        )
     for option in ("methods", "seeds"):
         opts[option] = tuple(opts[option])
     for option in ("data_root", "work_root", "resume_root"):

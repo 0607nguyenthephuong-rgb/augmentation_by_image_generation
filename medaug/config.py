@@ -17,6 +17,7 @@ METHODS = {
     "E9": "Latent CFM",
     "E12": "Pixel CFM",
     "E14": "Pixel CFM + adversarial + class",
+    "CGAN": "Conditional GAN (logistic loss, spectral normalization)",
     "ACGAN": "ReACGAN v5 + SLERP-SMOTE",
     "CDCGAN": "Conditional DCGAN (projection)",
     "CDDPM": "Conditional DDPM",
@@ -54,6 +55,10 @@ class Config:
     ddpm_sample_batch: int = 32
     ddpm_timesteps: int = 1000
     ddpm_ckpt_every: int = 2000
+    cgan_steps: int = 10000
+    cgan_best_after: int = 5000
+    cgan_batch: int = 64
+    cgan_save_every: int = 500
     cdcgan_epochs: int = 60
     cdcgan_min_steps: int = 6000
     cdcgan_batch: int = 32
@@ -136,6 +141,10 @@ class Config:
                 ddpm_sample_batch=4,
                 ddpm_timesteps=4,
                 ddpm_ckpt_every=1,
+                cgan_steps=2,
+                cgan_best_after=0,
+                cgan_batch=4,
+                cgan_save_every=1,
                 cdcgan_epochs=1,
                 cdcgan_min_steps=1,
                 cdcgan_batch=4,
@@ -173,6 +182,8 @@ class Config:
             or self.cdcgan_batch % 2
         ):
             raise ValueError("Check the protocol and use even batch sizes for ACGAN and cDCGAN.")
+        if type(self.cgan_best_after) is not int or not 0 <= self.cgan_best_after < self.cgan_steps:
+            raise ValueError("cgan_best_after must be an integer from 0 to cgan_steps - 1.")
         if self.with_assets and self.phase not in ("all", "train_resnet"):
             raise ValueError("--with-assets requires the all or train_resnet phase.")
         if self.train_missing_b0 and not (self.phase == "assets" or self.with_assets):
@@ -237,6 +248,9 @@ class Config:
             "ddpm_sample_batch",
             "ddpm_timesteps",
             "ddpm_ckpt_every",
+            "cgan_steps",
+            "cgan_batch",
+            "cgan_save_every",
             "cdcgan_epochs",
             "cdcgan_min_steps",
             "cdcgan_batch",

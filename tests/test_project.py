@@ -28,7 +28,7 @@ class ProjectTests(unittest.TestCase):
         (cfg,) = parse_args("DermaMNIST", [])
         self.assertEqual(cfg.dataset, "dermamnist")
         self.assertEqual(
-            cfg.methods, ("E0", "B1", "B2", "E9", "E12", "E14", "ACGAN", "CDCGAN", "CDDPM")
+            cfg.methods, ("E0", "B1", "B2", "E9", "E12", "E14", "CGAN", "ACGAN", "CDCGAN", "CDDPM")
         )
         self.assertEqual(set(BACKENDS), set(METHODS) - {"E0", "B1", "B2"})
         self.assertEqual((cfg.ae_steps, cfg.flow_steps, cfg.resnet_steps), (4000, 10000, 4000))

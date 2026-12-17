@@ -257,6 +257,26 @@ def process(ctx, net, legacy, stage, pack, rows, classes, summary):
             ctx, seed, paths, cdir, "ACGAN" in local
         ):
             print("Missing G3_v5 generator checkpoint", ds)
+        if "CGAN" in local:
+            from .generators import cgan
+
+            sig = cgan.gen_config(ctx, seed, "CGAN")
+            src = recover(ctx, ctx.root / f"seed_{seed}" / ("gen_CGAN_" + key(sig)) / "gan_best.pt")
+            if src.exists():
+                best = read_pt(src, sig)
+                generator = cgan.build_generator(sig)
+                generator.load_state_dict(best["best_state"])
+                save_pt(
+                    cdir / "generator_cgan.pt",
+                    dict(
+                        G_state_dict=generator.state_dict(),
+                        config=sig,
+                        best_step=best["best_step"],
+                        best_score=best["best_score"],
+                    ),
+                )
+            else:
+                print("Missing CGAN generator checkpoint", ds)
         if "CDCGAN" in local:
             from .generators.cdcgan import build_generator, gen_config
 

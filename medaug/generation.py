@@ -16,6 +16,7 @@ from .generators.base import TrainedGenerator
 from .images import as_array, gradient_xy, grid, image_hash, read_png, unit
 
 NOTEBOOK_MODELS = {
+    "CGAN": "cGAN",
     "ACGAN": "ReACGAN_v5_GeodesicSLERP",
     "CDCGAN": "cDCGAN",
     "CDDPM": "cddpm",
@@ -78,7 +79,9 @@ def generate(ctx: Context, seed, method, generator: TrainedGenerator, reference)
                 or batch.dtype != torch.uint8
                 or batch.device.type != "cpu"
             ):
-                raise ValueError("The generator must return a uint8 CPU tensor of shape [B,C,64,64].")
+                raise ValueError(
+                    "The generator must return a uint8 CPU tensor of shape [B,C,64,64]."
+                )
             if reference:
                 ok, dk, dj, other, ratio, _ = ratio_test(
                     features(ctx, reference[0], batch), reference[1], k, alpha
@@ -183,7 +186,7 @@ def generate(ctx: Context, seed, method, generator: TrainedGenerator, reference)
             if not ctx.cfg.smoke
             else "smoke"
         )
-        if method == "CDCGAN" and not ctx.cfg.smoke:
+        if method in ("CGAN", "CDCGAN") and not ctx.cfg.smoke:
             df["split_manifest_sha256"] = sha(ctx.man) if ctx.man else None
             df["train_ids_hash"] = ctx.data["train_ids"]
         if method == "CDDPM":

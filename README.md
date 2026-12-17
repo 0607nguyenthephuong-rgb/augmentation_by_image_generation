@@ -1,8 +1,8 @@
 # MedMNIST+ 64×64 in VS Code
 
-Set `DATASET` in [main.py](main.py) and run the file. The program detects the channel count, classes and training IDs, builds a per-class augmentation plan and chooses the output directory. By default, it runs E0, B1, B2, E9, E12, E14, ACGAN, CDCGAN and CDDPM on one dataset with seed 42. The project originated in `MedMNIST64_11Datasets_6Methods.ipynb` and runs independently.
+Set `DATASET` in [main.py](main.py) and run the file. The program detects the channel count, classes and training IDs, builds a per-class augmentation plan and chooses the output directory. By default, it runs E0, B1, B2, E9, E12, E14, CGAN, ACGAN, CDCGAN and CDDPM on one dataset with seed 42. The project originated in `MedMNIST64_11Datasets_6Methods.ipynb` and runs independently.
 
-**Upgrading from an earlier version?** Run `python -m pip install -r requirements.txt` again in your existing environment. Use `python main.py --smoke --with-assets` to check all nine methods, FID and asset packaging. Section 7 explains the team's shared protocol.
+**Upgrading from an earlier version?** Run `python -m pip install -r requirements.txt` again in your existing environment. Use `python main.py --smoke --with-assets` to check all ten methods, FID and asset packaging. Section 7 explains the team's shared protocol.
 
 ## 1. One-time setup
 
@@ -28,7 +28,7 @@ In VS Code, press **Ctrl+Shift+P**, choose **Python: Select Interpreter**, selec
 python -c "import torch, torchvision; print(torch.__version__, torch.cuda.is_available())"
 ```
 
-The program uses CUDA when available and falls back to the CPU. Running all nine methods on the CPU can take a long time. Set `--device cuda` to stop immediately if CUDA is unavailable.
+The program uses CUDA when available and falls back to the CPU. Running all ten methods on the CPU can take a long time. Set `--device cuda` to stop immediately if CUDA is unavailable.
 
 ## 2. Choose a dataset
 
@@ -50,11 +50,12 @@ You can also use the terminal. The `--dataset` argument overrides the setting in
 | Override the dataset for one run | `python main.py --dataset BloodMNIST` |
 | Run the three baselines | `python main.py --methods E0 B1 B2` |
 | Run B1 and B2 under the notebook 05 protocol | `python main.py --protocol group05 --methods B1 B2 --test` |
+| Run cGAN only | `python main.py --methods CGAN` |
 | Run E14 with three seeds | `python main.py --methods E14 --seeds 42 43 44` |
 | Preview plans for all 11 datasets | `python main.py --dataset all --phase plan` |
 | List command-line options | `python main.py --help` |
 
-Dataset names are case-insensitive. The value `all` processes the 11 datasets sequentially. The table shows the default plan for each of the six generators. For each class, B2 uses the sum of the generated and random oversampling (ROS) counts as its oversampling quota. E0 and B1 use the original real training set.
+Dataset names are case-insensitive. The value `all` processes the 11 datasets sequentially. The table shows the default plan for each of the seven generators. For each class, B2 uses the sum of the generated and random oversampling (ROS) counts as its oversampling quota. E0 and B1 use the original real training set.
 
 | Dataset | Channels | Classes | Real training images | Generated | ROS | Total after augmentation |
 |---|---:|---:|---:|---:|---:|---:|
@@ -84,7 +85,7 @@ python main.py --dataset OCTMNIST --data-root "D:\medmnist-plus-64-shared" --off
 
 `--offline` disables automatic downloads. `--require-shared` requires the team's manifest. Omit that flag if you have only the NPZ file. Use the original 64×64 NPZ containing all three splits. The augmented training exports contain only training data.
 
-## 4. Nine experiments
+## 4. Ten experiments
 
 | Method | ResNet-18 training data | Generator |
 |---|---|---|
@@ -94,13 +95,37 @@ python main.py --dataset OCTMNIST --data-root "D:\medmnist-plus-64-shared" --off
 | E9 | Real images, generated images and ROS according to the plan | Autoencoder and conditional Flow Matching in a 16×16×16 latent space |
 | E12 | Same plan as E9 | U-Net trained with Flow Matching in pixel space |
 | E14 | Same plan as E9 | Flow Matching U-Net with adversarial and auxiliary classification losses |
+| CGAN | Same plan as E9 | Class-conditional GAN with transposed convolutions, logistic loss and a spectrally normalized projection discriminator |
 | ACGAN (G3_v5) | Same plan as E9 | ReACGAN v5, latent inversion and SLERP-SMOTE |
 | CDCGAN | Same plan as E9 | cDCGAN with a projection discriminator and an EMA generator |
 | CDDPM (G4) | Same plan as E9 | Conditional U-Net for noise prediction and DDPM sampling |
 
-By default, the autoencoder (AE) trains for 4,000 steps, each Flow Matching model for 10,000 steps and each ResNet for 4,000 steps. The AE uses the checkpoint with the lowest validation Macro-L1. Flow Matching, cDCGAN and cDDPM use the final exponential moving average (EMA) weights. ReACGAN uses the raw generator for interpolation. ResNet uses the checkpoint with the highest validation Macro-F1. Normalization statistics and class centers come exclusively from real training images.
+By default, the autoencoder (AE) trains for 4,000 steps, each Flow Matching model for 10,000 steps and each ResNet for 4,000 steps. The AE uses the checkpoint with the lowest validation Macro-L1. Flow Matching, cDCGAN and cDDPM use the final exponential moving average (EMA) weights. cGAN samples from the raw generator with the lowest eligible loss score. ReACGAN uses the raw generator for interpolation. ResNet uses the checkpoint with the highest validation Macro-F1. Normalization statistics and class centers come exclusively from real training images.
 
-**Smoke tests.** The `--smoke` flag limits each class to 12 training images, four validation images and at most two extra samples where the quota is positive. It runs two AE steps, four Flow Matching steps, two steps each for ReACGAN, cDCGAN and cDDPM, four DDPM denoising steps and two ResNet steps. Only the first seed runs, and test evaluation is disabled. Use this mode to verify the workflow. Its scores are unsuitable for model comparisons.
+**Smoke tests.** The `--smoke` flag limits each class to 12 training images, four validation images and at most two extra samples where the quota is positive. It runs two AE steps, four Flow Matching steps, two steps each for cGAN, ReACGAN, cDCGAN and cDDPM, four DDPM denoising steps and two ResNet steps. Only the first seed runs, and test evaluation is disabled. Use this mode to verify the workflow. Its scores are unsuitable for model comparisons.
+
+### Run cGAN
+
+Use **09 · Run cGAN only** in VS Code or run the following commands from the directory containing `main.py`. The first command checks the pipeline with a small sample. The second trains and evaluates cGAN with the configured dataset.
+
+```bash
+python main.py --methods CGAN --smoke
+python main.py --methods CGAN
+```
+
+The [model](medaug/models/cgan.py) and [training loop](medaug/generators/cgan.py) adapt the cGAN in `06_DermaMNIST_FlowMatching_cGAN_ResNet18.ipynb`. This standalone method uses all selected real training classes across the 11 supported datasets. It draws classes uniformly, samples real images with replacement and generates images according to the selected protocol. Classes marked for ROS still use real images. The generator accepts a 128-dimensional noise vector and a 32-dimensional class embedding. It produces grayscale or RGB images at 64×64. Both real and generated images use the same flip policy as cDCGAN.
+
+- **Training.** Both optimizers use Adam with a learning rate of 0.0002 and betas of 0.5 and 0.999. The default budget is 10,000 updates with batch size 64. If memory is limited, use `--cgan-batch 16`. This method requires no additional packages.
+- **Selection.** Starting at step 5,001, each update competes on the score `d_loss**2 + g_loss**2`. The lowest score wins, even between periodic saves. In a tie the earlier step wins. This training heuristic does not measure image quality. Compare downstream validation scores and inspect generated samples. ResNet selection still uses validation Macro-F1.
+- **Checkpoints.** In `gen_CGAN_*/`, the program saves `gan_last.pt` every 500 steps and at completion, including the optimizers, EMA, random state and best candidate. After training, `gan_best.pt` holds the selected raw generator for sampling. See `gan_history.csv` and `selection.json` for the selection record. Smoke mode uses two steps, batch size four and a cutoff of zero in a separate directory.
+- **Resume.** Rerun the same command after interruption. Use `--phase train_gen` to train only the generator, then `--phase generate` to sample from a completed checkpoint. Keep dataset, protocol, seeds and cGAN settings identical across phases. The Python project uses its own checkpoints and does not import legacy notebook optimizer states.
+- **Results.** Check `synthetic_CGAN_*/synthetic_manifest.csv`, `minority_diversity_stats.csv` and the run summary table `CGAN_results.csv`. Add `--with-assets` to the full run to compute FID and include the selected generator as `generator_cgan.pt` in the application bundle.
+
+For a custom 6,000-step run with selection starting at step 4,001, use this command.
+
+```bash
+python main.py --dataset DermaMNIST --methods CGAN --cgan-steps 6000 --cgan-best-after 4000
+```
 
 ### B1 and B2 from notebook 05
 
@@ -191,13 +216,13 @@ The [notebooks/](notebooks/) directory contains English-language reference copie
 
 Both protocols use the team's training IDs, compare runs with matching seeds and select the ResNet checkpoint with the highest validation Macro-F1. The `group05` plan overrides custom ratios, caps and per-class modes. Keep scores from the two protocols separate. The Python modules share an image loader and seeded random streams, so individual results may differ from the Kaggle notebooks.
 
-To compare three generators with the three baselines across three seeds under protocol 05, run this command.
+To compare four generators with the three baselines across three seeds under protocol 05, run this command.
 
 ```bash
-python main.py --dataset DermaMNIST --protocol group05 --methods E0 B1 B2 ACGAN CDCGAN CDDPM --seeds 42 43 44
+python main.py --dataset DermaMNIST --protocol group05 --methods E0 B1 B2 CGAN ACGAN CDCGAN CDDPM --seeds 42 43 44
 ```
 
-The CLI accepts `G3_v5` for `ACGAN`, `G4` or `DDPM` for `CDDPM`, and `B0` for `E0`. Omit `--methods` to run all nine methods.
+The CLI accepts `G3_v5` for `ACGAN`, `G4` or `DDPM` for `CDDPM`, and `B0` for `E0`. Omit `--methods` to run all ten methods.
 
 **ReACGAN v5** uses hinge loss, D2D-CE, channel-aware DiffAugment, EMA and a ResNet filter trained only on real training data. Settings follow the executable code in notebook 02. Training lasts for the greater of 90 epochs or the number of epochs needed to reach 9,000 steps, subject to a 400-epoch cap. Small datasets may therefore finish below 9,000 steps. The filter trains for 1,500 steps. Each real image in a class selected for generation undergoes 120 inversion steps. After interpolation, selection prioritizes margins above 0.05, then positive margins. If the quota remains unmet, the fallback ranks remaining candidates by margin. Check `nonpositive_fallback` in `selection_*_class*.json` for the number of selected candidates with nonpositive margins. The margin reflects the filter's prediction only.
 
@@ -233,15 +258,15 @@ python main.py --dataset PathMNIST --protocol group05 --methods E0 CDCGAN --with
 To calculate FID or create an application bundle after the three-seed comparison, keep the same run settings and add the appropriate phase.
 
 ```bash
-python main.py --dataset DermaMNIST --protocol group05 --methods E0 B1 B2 ACGAN CDCGAN CDDPM --seeds 42 43 44 --phase fid
-python main.py --dataset DermaMNIST --protocol group05 --methods E0 B1 B2 ACGAN CDCGAN CDDPM --seeds 42 43 44 --phase assets
+python main.py --dataset DermaMNIST --protocol group05 --methods E0 B1 B2 CGAN ACGAN CDCGAN CDDPM --seeds 42 43 44 --phase fid
+python main.py --dataset DermaMNIST --protocol group05 --methods E0 B1 B2 CGAN ACGAN CDCGAN CDDPM --seeds 42 43 44 --phase assets
 ```
 
 - Add `--with-assets` to the training command to run both tasks after evaluation. VS Code profiles 05–08 cover common workflows.
 - FID uses 2,048-dimensional Inception-v3 features from torch-fidelity. It compares generated images with real training images from classes with positive generation quotas. E0, B1, B2 and oversampled real images are excluded. On the first run, allow a weight download or pass `--fid-weights` with the path to `weights-inception-2015-12-05-6726825d.pth`. The program verifies the SHA-256 checksum. Reduce `--fid-batch` if GPU memory is limited.
 - Look for `fid_per_run.csv`, `fid_per_class.csv`, `fid_scores.csv` and `dataset_stats.json` in the `runs_<id>/` directory printed at the end of the run. FID is blank for classes with fewer than two samples. Small samples can bias FID substantially. Avoid ranking models by smoke-test scores.
 - `medaugment_assets_bundle.zip` contains `benchmarks/`, `gallery/` and `checkpoints/`. The bundle uses seed 42 when available, otherwise the first selected seed. FID aggregates all selected seeds. The gallery includes each sample's nearest real image in the same class by L2 distance and records the match in `nn_audit.json`. This check alone cannot establish privacy.
-- The bundle includes available ResNet checkpoints and G3_v5, CDCGAN and G4 generator checkpoints. If B0 is missing, add `--train-missing-b0` to train it. By default, packaging skips training. Curated test examples require `--test` and both B0 and G3_v5. These examples favor cases where G3_v5 corrects B0 errors. Use the scores for the entire split to assess overall performance.
+- The bundle includes available ResNet checkpoints and generator checkpoints for CGAN, G3_v5, CDCGAN and G4. If B0 is missing, add `--train-missing-b0` to train it. By default, packaging skips training. Curated test examples require `--test` and both B0 and G3_v5. These examples favor cases where G3_v5 corrects B0 errors. Use the scores for the entire split to assess overall performance.
 - To reuse Kaggle output, add `--legacy-root "D:\KaggleOutputs"` during the `fid` or `assets` phase with `--protocol group05`. Preserve the original run directory structure and PNG files. The reader prioritizes matching local results, then looks for G3_v5, G3_v1, CDCGAN and G4 manifests and B0, B1, B2, G3_v5 and G4 checkpoints. This option supports analysis and packaging. It does not resume training from previous Kaggle optimizer states.
 
 Run the offline tests with `python -m unittest discover -s tests -v`.
