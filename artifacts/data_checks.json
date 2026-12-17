@@ -1,0 +1,141 @@
+{
+  "medmnist_version": "3.0.2",
+  "data_seed": 42,
+  "image_size": 64,
+  "split_manifest_sha256": "6deae6d63148fbd7290fafbaf8bbca3d4d223eff5da764ead84d38e308ccc943",
+  "note": "Exact image MD5 checks detect identical pixel arrays only; they do not prove patient-level or lesion-level independence (e.g., known DermaMNIST official split leakage).",
+  "datasets": {
+    "pathmnist": {
+      "shape_ok": true,
+      "dtype_uint8_ok": true,
+      "pixel_range_0_255_ok": true,
+      "labels_valid": true,
+      "all_classes_present_in_train_selected": true,
+      "exact_duplicates_within_train_selected": 0,
+      "exact_overlap_train_val": 0,
+      "exact_overlap_train_test": 0,
+      "exact_overlap_val_test": 0
+    },
+    "chestmnist": {
+      "shape_ok": true,
+      "dtype_uint8_ok": true,
+      "pixel_range_0_255_ok": true,
+      "labels_valid": true,
+      "all_classes_present_in_train_selected": true,
+      "exact_duplicates_within_train_selected": 0,
+      "exact_overlap_train_val": 0,
+      "exact_overlap_train_test": 0,
+      "exact_overlap_val_test": 1
+    },
+    "dermamnist": {
+      "shape_ok": true,
+      "dtype_uint8_ok": true,
+      "pixel_range_0_255_ok": true,
+      "labels_valid": true,
+      "all_classes_present_in_train_selected": true,
+      "exact_duplicates_within_train_selected": 1,
+      "exact_overlap_train_val": 0,
+      "exact_overlap_train_test": 0,
+      "exact_overlap_val_test": 0
+    },
+    "octmnist": {
+      "shape_ok": true,
+      "dtype_uint8_ok": true,
+      "pixel_range_0_255_ok": true,
+      "labels_valid": true,
+      "all_classes_present_in_train_selected": true,
+      "exact_duplicates_within_train_selected": 24,
+      "exact_overlap_train_val": 98,
+      "exact_overlap_train_test": 0,
+      "exact_overlap_val_test": 0
+    },
+    "pneumoniamnist": {
+      "shape_ok": true,
+      "dtype_uint8_ok": true,
+      "pixel_range_0_255_ok": true,
+      "labels_valid": true,
+      "all_classes_present_in_train_selected": true,
+      "exact_duplicates_within_train_selected": 18,
+      "exact_overlap_train_val": 8,
+      "exact_overlap_train_test": 0,
+      "exact_overlap_val_test": 0
+    },
+    "retinamnist": {
+      "shape_ok": true,
+      "dtype_uint8_ok": true,
+      "pixel_range_0_255_ok": true,
+      "labels_valid": true,
+      "all_classes_present_in_train_selected": true,
+      "exact_duplicates_within_train_selected": 0,
+      "exact_overlap_train_val": 0,
+      "exact_overlap_train_test": 0,
+      "exact_overlap_val_test": 0
+    },
+    "breastmnist": {
+      "shape_ok": true,
+      "dtype_uint8_ok": true,
+      "pixel_range_0_255_ok": true,
+      "labels_valid": true,
+      "all_classes_present_in_train_selected": true,
+      "exact_duplicates_within_train_selected": 0,
+      "exact_overlap_train_val": 0,
+      "exact_overlap_train_test": 1,
+      "exact_overlap_val_test": 0
+    },
+    "bloodmnist": {
+      "shape_ok": true,
+      "dtype_uint8_ok": true,
+      "pixel_range_0_255_ok": true,
+      "labels_valid": true,
+      "all_classes_present_in_train_selected": true,
+      "exact_duplicates_within_train_selected": 0,
+      "exact_overlap_train_val": 0,
+      "exact_overlap_train_test": 3,
+      "exact_overlap_val_test": 1
+    },
+    "tissuemnist": {
+      "shape_ok": true,
+      "dtype_uint8_ok": true,
+      "pixel_range_0_255_ok": true,
+      "labels_valid": true,
+      "all_classes_present_in_train_selected": true,
+      "exact_duplicates_within_train_selected": 0,
+      "exact_overlap_train_val": 0,
+      "exact_overlap_train_test": 0,
+      "exact_overlap_val_test": 0
+    },
+    "organamnist": {
+      "shape_ok": true,
+      "dtype_uint8_ok": true,
+      "pixel_range_0_255_ok": true,
+      "labels_valid": true,
+      "all_classes_present_in_train_selected": true,
+      "exact_duplicates_within_train_selected": 0,
+      "exact_overlap_train_val": 0,
+      "exact_overlap_train_test": 0,
+      "exact_overlap_val_test": 0
+    },
+    "organcmnist": {
+      "shape_ok": true,
+      "dtype_uint8_ok": true,
+      "pixel_range_0_255_ok": true,
+      "labels_valid": true,
+      "all_classes_present_in_train_selected": true,
+      "exact_duplicates_within_train_selected": 0,
+      "exact_overlap_train_val": 0,
+      "exact_overlap_train_test": 0,
+      "exact_overlap_val_test": 0
+    },
+    "organsmnist": {
+      "shape_ok": true,
+      "dtype_uint8_ok": true,
+      "pixel_range_0_255_ok": true,
+      "labels_valid": true,
+      "all_classes_present_in_train_selected": true,
+      "exact_duplicates_within_train_selected": 0,
+      "exact_overlap_train_val": 0,
+      "exact_overlap_train_test": 0,
+      "exact_overlap_val_test": 0
+    }
+  }
+}

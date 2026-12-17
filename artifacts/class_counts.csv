@@ -1,0 +1,93 @@
+dataset,class_id,class_name,train_selected_count,val_count,test_count
+pathmnist,0,adipose,624,1041,1338
+pathmnist,1,background,634,1057,847
+pathmnist,2,debris,691,1152,339
+pathmnist,3,lymphocytes,693,1156,634
+pathmnist,4,mucus,534,890,1035
+pathmnist,5,smooth muscle,812,1354,592
+pathmnist,6,normal colon mucosa,526,877,741
+pathmnist,7,cancer-associated stroma,627,1045,421
+pathmnist,8,colorectal adenocarcinoma epithelium,859,1432,1233
+chestmnist,0,atelectasis,1192,1119,2420
+chestmnist,1,cardiomegaly,293,240,582
+chestmnist,2,effusion,1413,1292,2754
+chestmnist,3,infiltration,2111,2018,3938
+chestmnist,4,mass,604,625,1133
+chestmnist,5,nodule,697,613,1335
+chestmnist,6,pneumonia,154,133,242
+chestmnist,7,pneumothorax,565,504,1089
+chestmnist,8,consolidation,481,447,957
+chestmnist,9,edema,255,200,413
+chestmnist,10,emphysema,264,208,509
+chestmnist,11,fibrosis,147,166,362
+chestmnist,12,pleural,335,372,734
+chestmnist,13,hernia,20,41,42
+dermamnist,0,actinic keratoses and intraepithelial carcinoma,228,33,66
+dermamnist,1,basal cell carcinoma,359,52,103
+dermamnist,2,benign keratosis-like lesions,769,110,220
+dermamnist,3,dermatofibroma,80,12,23
+dermamnist,4,melanoma,779,111,223
+dermamnist,5,melanocytic nevi,4693,671,1341
+dermamnist,6,vascular lesions,99,14,29
+octmnist,0,choroidal neovascularization,2061,3721,250
+octmnist,1,diabetic macular edema,629,1135,250
+octmnist,2,drusen,477,862,250
+octmnist,3,normal,2833,5114,250
+pneumoniamnist,0,normal,1214,135,234
+pneumoniamnist,1,pneumonia,3494,389,390
+retinamnist,0,0,486,54,174
+retinamnist,1,1,128,12,46
+retinamnist,2,2,206,28,92
+retinamnist,3,3,194,20,68
+retinamnist,4,4,66,6,20
+breastmnist,0,malignant,147,21,42
+breastmnist,1,"normal, benign",399,57,114
+bloodmnist,0,basophil,428,122,244
+bloodmnist,1,eosinophil,1094,312,624
+bloodmnist,2,erythroblast,544,155,311
+bloodmnist,3,"immature granulocytes(myelocytes, metamyelocytes and promyelocytes)",1017,290,579
+bloodmnist,4,lymphocyte,426,122,243
+bloodmnist,5,monocyte,498,143,284
+bloodmnist,6,neutrophil,1169,333,666
+bloodmnist,7,platelet,824,235,470
+tissuemnist,0,"Collecting Duct, Connecting Tubule",1925,7582,15165
+tissuemnist,1,Distal Convoluted Tubule,283,1117,2233
+tissuemnist,2,Glomerular endothelial cells,213,838,1677
+tissuemnist,3,Interstitial endothelial cells,559,2201,4402
+tissuemnist,4,Leukocytes,427,1684,3369
+tissuemnist,5,Podocytes,279,1101,2202
+tissuemnist,6,Proximal Tubule Segments,1422,5601,11201
+tissuemnist,7,Thick Ascending Limb,892,3516,7031
+organamnist,0,bladder,340,321,1036
+organamnist,1,femur-left,241,233,784
+organamnist,2,femur-right,236,225,793
+organamnist,3,heart,256,392,785
+organamnist,4,kidney-left,688,568,2064
+organamnist,5,kidney-right,663,637,1965
+organamnist,6,liver,1070,1033,3285
+organamnist,7,lung-left,680,1033,1747
+organamnist,8,lung-right,682,1009,1813
+organamnist,9,pancreas,526,529,1622
+organamnist,10,spleen,618,511,1884
+organcmnist,0,bladder,531,191,828
+organcmnist,1,femur-left,286,102,431
+organcmnist,2,femur-right,275,96,421
+organcmnist,3,heart,278,202,421
+organcmnist,4,kidney-left,503,132,727
+organcmnist,5,kidney-right,541,157,735
+organcmnist,6,liver,1381,429,1835
+organcmnist,7,lung-left,463,347,549
+organcmnist,8,lung-right,473,352,557
+organcmnist,9,pancreas,542,179,750
+organcmnist,10,spleen,727,205,962
+organsmnist,0,bladder,494,188,811
+organsmnist,1,femur-left,271,104,439
+organsmnist,2,femur-right,264,95,445
+organsmnist,3,heart,311,246,510
+organsmnist,4,kidney-left,488,140,704
+organsmnist,5,kidney-right,482,159,693
+organsmnist,6,liver,1492,491,2078
+organsmnist,7,lung-left,319,261,397
+organsmnist,8,lung-right,346,275,439
+organsmnist,9,pancreas,863,280,1343
+organsmnist,10,spleen,670,213,968
